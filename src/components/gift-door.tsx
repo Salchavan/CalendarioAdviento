@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import type { CSSProperties } from 'react';
 import { isSpecialDay } from '../logic/calendar.ts';
 import { type DoorPattern, patternForDay } from '../logic/patterns.ts';
 import { BellIcon } from './bell-icon.tsx';
@@ -46,6 +46,12 @@ const HEART_DAY = 18;
 
 const BOW_CLASS =
   'pointer-events-none absolute -top-3 left-1/2 z-10 w-8 -translate-x-1/2 drop-shadow-sm sm:w-9';
+const LID_CLASS =
+  'door-lid pointer-events-none absolute inset-x-2 top-0 z-[5] h-[34%] rounded-xl border shadow-lg';
+const LID_BOW_CLASS =
+  'absolute -top-2 left-1/2 w-8 -translate-x-1/2 drop-shadow-sm sm:w-9';
+const OPENED_SHADOW =
+  'pointer-events-none absolute inset-x-2 top-[18%] z-[4] h-[12%] rounded-b-xl bg-gradient-to-b from-ink/25 to-transparent';
 const BOW_COLORS: Record<DoorPattern, string> = {
   'door-polka': 'text-candy',
   'door-stripes': 'text-berry',
@@ -79,12 +85,18 @@ function labelFor(day: number, state: DoorState, special: boolean): string {
 }
 
 export function GiftDoor({ day, index, state, today, onOpen }: GiftDoorProps) {
-  const [scratched, setScratched] = useState(false);
   const locked = state === 'locked';
+  const opened = state === 'opened';
   const special = isSpecialDay(day);
   const heart = day === HEART_DAY;
   const pattern = patternForDay(day);
-  const needsScratch = state === 'available' && !scratched;
+  const needsScratch = state === 'available';
+  const bodyPattern = special ? DOOR_SPECIAL : heart ? DOOR_HEART : pattern;
+  const bodyBorder = special
+    ? 'border-amber-200/80'
+    : heart
+      ? 'border-rose-200/70'
+      : 'border-white/40';
   const bowColor = special
     ? 'text-gold'
     : heart
@@ -106,17 +118,25 @@ export function GiftDoor({ day, index, state, today, onOpen }: GiftDoorProps) {
       className={[
         DOOR_BASE,
         special ? SPECIAL_LAYOUT[day as SpecialDay] : 'aspect-square',
-        special ? DOOR_SPECIAL : heart ? DOOR_HEART : pattern,
-        special
-          ? 'border-amber-200/80'
-          : heart
-            ? 'border-rose-200/70'
-            : 'border-white/40',
+        bodyPattern,
+        bodyBorder,
         heart ? DOOR_HEART_OUTLINE : today ? DOOR_TODAY : '',
         locked ? DOOR_LOCKED : DOOR_ACTIVE,
       ].join(' ')}
     >
-      <BowIcon className={`${BOW_CLASS} ${bowColor}`} />
+      {opened ? (
+        <>
+          <span aria-hidden='true' className={OPENED_SHADOW} />
+          <span
+            aria-hidden='true'
+            className={[LID_CLASS, bodyPattern, bodyBorder].join(' ')}
+          >
+            <BowIcon className={`${LID_BOW_CLASS} ${bowColor}`} />
+          </span>
+        </>
+      ) : (
+        <BowIcon className={`${BOW_CLASS} ${bowColor}`} />
+      )}
 
       {special && (
         <span aria-hidden='true' className={SHIMMER_CLIP}>
@@ -182,7 +202,6 @@ export function GiftDoor({ day, index, state, today, onOpen }: GiftDoorProps) {
       {needsScratch && (
         <ScratchCover
           onComplete={() => {
-            setScratched(true);
             onOpen(day);
           }}
         />

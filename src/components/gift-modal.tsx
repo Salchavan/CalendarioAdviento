@@ -192,8 +192,10 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
     <dialog
       ref={dialogRef}
       onClose={onClose}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) dialogRef.current?.close();
+      onPointerDown={(event) => {
+        if (event.target === event.currentTarget && event.button === 0) {
+          dialogRef.current?.close();
+        }
       }}
       className={DIALOG_CLASS}
     >

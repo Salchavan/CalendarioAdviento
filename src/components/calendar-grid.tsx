@@ -1,4 +1,5 @@
 import { CALENDAR_DAYS, CALENDAR_YEAR, isOpenable } from '../logic/calendar.ts';
+import { useGiftStore } from '../logic/gift-store.ts';
 import { GiftDoor } from './gift-door.tsx';
 
 type CalendarGridProps = {
@@ -20,6 +21,8 @@ function isToday(day: number, now: Date): boolean {
 }
 
 export function CalendarGrid({ now, onOpen }: CalendarGridProps) {
+  const openedDays = useGiftStore((state) => state.openedDays);
+
   return (
     <section aria-labelledby='calendario-title' className={PANEL_CLASS}>
       <h2 id='calendario-title' className='sr-only'>
@@ -28,16 +31,21 @@ export function CalendarGrid({ now, onOpen }: CalendarGridProps) {
 
       <div className={GRID_CLASS}>
         {Array.from({ length: CALENDAR_DAYS }, (_, index) => index + 1).map(
-          (day) => (
-            <GiftDoor
-              key={day}
-              day={day}
-              index={day - 1}
-              state={isOpenable(day, now) ? 'available' : 'locked'}
-              today={isToday(day, now)}
-              onOpen={onOpen}
-            />
-          ),
+          (day) => {
+            const openable = isOpenable(day, now);
+            const opened = openable && openedDays.includes(day);
+
+            return (
+              <GiftDoor
+                key={day}
+                day={day}
+                index={day - 1}
+                state={!openable ? 'locked' : opened ? 'opened' : 'available'}
+                today={isToday(day, now)}
+                onOpen={onOpen}
+              />
+            );
+          },
         )}
       </div>
     </section>

@@ -4,8 +4,8 @@ type ScratchCoverProps = {
   onComplete: () => void;
 };
 
-const MIN_DISTANCE = 420;
-const PASSES = 2.5;
+const MIN_DISTANCE = 200;
+const PASSES = 1.2;
 
 function point(event: PointerEvent, canvas: HTMLCanvasElement) {
   const rect = canvas.getBoundingClientRect();

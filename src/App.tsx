@@ -1,10 +1,17 @@
 import { useState } from 'react';
 import { CalendarGrid } from './components/calendar-grid.tsx';
 import { GiftModal } from './components/gift-modal.tsx';
+import { useGiftStore } from './logic/gift-store.ts';
 
 function App() {
   const [now] = useState(() => new Date());
   const [selectedDay, setSelectedDay] = useState<number | null>(null);
+  const markOpened = useGiftStore((state) => state.markOpened);
+
+  function openGift(day: number) {
+    markOpened(day);
+    setSelectedDay(day);
+  }
 
   return (
     <main className='mx-auto flex min-h-svh w-full max-w-5xl flex-col items-center px-4 py-12 sm:py-16'>
@@ -33,7 +40,7 @@ function App() {
         </p>
       </header>
 
-      <CalendarGrid now={now} onOpen={setSelectedDay} />
+      <CalendarGrid now={now} onOpen={openGift} />
 
       <GiftModal day={selectedDay} onClose={() => setSelectedDay(null)} />
     </main>
