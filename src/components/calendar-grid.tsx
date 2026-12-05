@@ -2,9 +2,10 @@ import {
   CALENDAR_DAYS,
   CALENDAR_YEAR,
   isOpenable,
-  isSpecialDay,
 } from '../lib/calendar.ts'
+import { specialDoorSpan, type SpecialDay } from '../lib/door-layout.ts'
 import { GiftDoor } from './gift-door.tsx'
+import { SpecialGiftDoor } from './gift-door-special.tsx'
 
 type CalendarGridProps = {
   now: Date
@@ -19,6 +20,10 @@ function isToday(day: number, now: Date): boolean {
   )
 }
 
+function isSpecial(day: number): day is SpecialDay {
+  return day === 24 || day === 31
+}
+
 export function CalendarGrid({ now, onOpen }: CalendarGridProps) {
   return (
     <section
@@ -31,18 +36,36 @@ export function CalendarGrid({ now, onOpen }: CalendarGridProps) {
 
       <ol className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 md:grid-cols-4 lg:grid-cols-6">
         {Array.from({ length: CALENDAR_DAYS }, (_, index) => index + 1).map(
-          (day) => (
-            <li key={day}>
-              <GiftDoor
-                day={day}
-                index={day - 1}
-                state={isOpenable(day, now) ? 'available' : 'locked'}
-                special={isSpecialDay(day)}
-                today={isToday(day, now)}
-                onOpen={onOpen}
-              />
-            </li>
-          ),
+          (day) => {
+            const state = isOpenable(day, now) ? 'available' : 'locked'
+            const special = isSpecial(day)
+
+            return (
+              <li
+                key={day}
+                className={`h-full ${special ? specialDoorSpan(day) : ''}`}
+              >
+                {special ? (
+                  <SpecialGiftDoor
+                    day={day}
+                    index={day - 1}
+                    state={state}
+                    today={isToday(day, now)}
+                    onOpen={onOpen}
+                  />
+                ) : (
+                  <GiftDoor
+                    day={day}
+                    index={day - 1}
+                    state={state}
+                    special={false}
+                    today={isToday(day, now)}
+                    onOpen={onOpen}
+                  />
+                )}
+              </li>
+            )
+          },
         )}
       </ol>
     </section>

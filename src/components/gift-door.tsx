@@ -1,21 +1,17 @@
 import type { CSSProperties } from 'react'
+import { patternForDay } from '../lib/patterns.ts'
 import { BellIcon } from './bell-icon.tsx'
 
 export type DoorState = 'locked' | 'available' | 'opened'
 
-type GiftDoorProps = {
+export type GiftDoorProps = {
   day: number
   index: number
   state: DoorState
   special: boolean
   today: boolean
   onOpen: (day: number) => void
-}
-
-const PATTERNS = ['door-teal', 'door-polka', 'door-stripes'] as const
-
-function patternClass(day: number, special: boolean): string {
-  return special ? 'door-gold' : PATTERNS[day % PATTERNS.length]
+  className?: string
 }
 
 function labelFor(day: number, state: DoorState, special: boolean): string {
@@ -34,6 +30,7 @@ export function GiftDoor({
   special,
   today,
   onOpen,
+  className = '',
 }: GiftDoorProps) {
   const locked = state === 'locked'
 
@@ -45,26 +42,44 @@ export function GiftDoor({
       onClick={() => onOpen(day)}
       style={{ '--door-index': index } as CSSProperties}
       className={[
-        'gift-door door-enter group relative flex aspect-square w-full touch-manipulation items-center justify-center overflow-hidden rounded-2xl border select-none',
-        patternClass(day, special),
+        'gift-door door-enter group relative flex w-full touch-manipulation items-center justify-center overflow-hidden rounded-2xl border select-none',
+        special ? '' : 'aspect-square',
+        special ? 'door-gold' : patternForDay(day),
         special ? 'border-amber-200/80' : 'border-white/40',
         today ? 'ring-2 ring-gold ring-offset-2 ring-offset-cream' : '',
         locked
           ? 'cursor-not-allowed opacity-60 saturate-50'
           : 'cursor-pointer hover:-translate-y-0.5 active:translate-y-px',
+        className,
       ].join(' ')}
     >
       {special && <span aria-hidden="true" className="door-shimmer" />}
 
-      <span className="absolute top-2 left-2 flex size-7 items-center justify-center rounded-full bg-white text-xs font-bold text-ink shadow-sm sm:size-8 sm:text-sm">
+      <span
+        className={[
+          'absolute top-2 left-2 flex items-center justify-center rounded-full bg-white font-bold text-ink shadow-sm',
+          special
+            ? 'size-8 text-sm sm:size-8 sm:text-sm lg:size-10 lg:text-base'
+            : 'size-7 text-xs sm:size-8 sm:text-sm',
+        ].join(' ')}
+      >
         {day}
       </span>
 
-      <BellIcon className="bell h-10 w-10 text-white drop-shadow-[0_2px_5px_rgba(0,0,0,0.35)] sm:h-12 sm:w-12" />
+      <BellIcon
+        className={[
+          'bell text-white drop-shadow-[0_2px_5px_rgba(0,0,0,0.35)]',
+          special ? 'h-14 w-14 lg:h-24 lg:w-24' : 'h-10 w-10 sm:h-12 sm:w-12',
+        ].join(' ')}
+      />
 
       {locked && (
         <span aria-hidden="true" className="absolute right-2 bottom-2 text-white/90">
-          <svg viewBox="0 0 24 24" fill="none" className="size-4 sm:size-5">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className={special ? 'size-5 lg:size-7' : 'size-4 sm:size-5'}
+          >
             <rect
               x="4.5"
               y="10.5"
@@ -86,9 +101,16 @@ export function GiftDoor({
       {state === 'opened' && (
         <span
           aria-hidden="true"
-          className="absolute right-2 bottom-2 flex size-5 items-center justify-center rounded-full bg-white text-pine shadow-sm sm:size-6"
+          className={[
+            'absolute right-2 bottom-2 flex items-center justify-center rounded-full bg-white text-pine shadow-sm',
+            special ? 'size-6 lg:size-8' : 'size-5 sm:size-6',
+          ].join(' ')}
         >
-          <svg viewBox="0 0 24 24" fill="none" className="size-3.5 sm:size-4">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            className={special ? 'size-4 lg:size-5' : 'size-3.5 sm:size-4'}
+          >
             <path
               d="m5 12.5 4 4L19 7"
               stroke="currentColor"
