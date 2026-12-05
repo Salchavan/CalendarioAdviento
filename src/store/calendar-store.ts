@@ -1,12 +1,13 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-type GiftStore = {
-  openedDays: number[];
+type CalendarStore = {
+  openedDays: readonly number[];
   markOpened: (day: number) => void;
+  reset: () => void;
 };
 
-export const useGiftStore = create<GiftStore>()(
+export const useCalendarStore = create<CalendarStore>()(
   persist(
     (set) => ({
       openedDays: [],
@@ -16,10 +17,8 @@ export const useGiftStore = create<GiftStore>()(
             ? state
             : { openedDays: [...state.openedDays, day] },
         ),
+      reset: () => set({ openedDays: [] }),
     }),
-    {
-      name: 'calendario-adviento:opened',
-      partialize: (state) => ({ openedDays: state.openedDays }),
-    },
+    { name: 'calendario-adviento' },
   ),
 );

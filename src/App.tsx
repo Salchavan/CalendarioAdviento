@@ -1,17 +1,27 @@
 import { useState } from 'react';
 import { CalendarGrid } from './components/calendar-grid.tsx';
 import { GiftModal } from './components/gift-modal.tsx';
-import { useGiftStore } from './logic/gift-store.ts';
+import { UnwrapOverlay } from './components/unwrap-overlay.tsx';
+import { isToday } from './logic/calendar.ts';
+import { primeAudio } from './logic/sound.ts';
+import { useCalendarStore } from './store/calendar-store.ts';
 
 function App() {
   const [now] = useState(() => new Date());
-  const [selectedDay, setSelectedDay] = useState<number | null>(null);
-  const markOpened = useGiftStore((state) => state.markOpened);
+  const [unwrapping, setUnwrapping] = useState<number | null>(null);
+  const [activeDay, setActiveDay] = useState<number | null>(null);
+  const markOpened = useCalendarStore((state) => state.markOpened);
 
-  function openGift(day: number) {
+  const handleOpen = (day: number) => {
+    primeAudio();
+    setUnwrapping(day);
+  };
+
+  const finishUnwrap = (day: number) => {
     markOpened(day);
-    setSelectedDay(day);
-  }
+    setUnwrapping(null);
+    setActiveDay(day);
+  };
 
   return (
     <main className='mx-auto flex min-h-svh w-full max-w-5xl flex-col items-center px-4 py-12 sm:py-16'>
@@ -40,9 +50,19 @@ function App() {
         </p>
       </header>
 
-      <CalendarGrid now={now} onOpen={openGift} />
+      <CalendarGrid now={now} onOpen={handleOpen} />
 
-      <GiftModal day={selectedDay} onClose={() => setSelectedDay(null)} />
+      {unwrapping !== null && (
+        <UnwrapOverlay
+          day={unwrapping}
+          today={isToday(unwrapping, now)}
+          onDone={() => finishUnwrap(unwrapping)}
+        />
+      )}
+
+      {activeDay !== null && (
+        <GiftModal day={activeDay} onClose={() => setActiveDay(null)} />
+      )}
     </main>
   );
 }

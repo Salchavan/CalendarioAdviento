@@ -20,3 +20,7 @@ export function isOpenable(day: number, now: Date, year = CALENDAR_YEAR): boolea
 
   return now.getFullYear() === year && now.getMonth() === 11 && day <= now.getDate()
 }
+
+export function isToday(day: number, now: Date, year = CALENDAR_YEAR): boolean {
+  return now.getFullYear() === year && now.getMonth() === 11 && now.getDate() === day
+}
