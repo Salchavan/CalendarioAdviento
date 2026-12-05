@@ -1,7 +1,8 @@
 import type { CSSProperties } from 'react';
 import { isSpecialDay } from '../logic/calendar.ts';
-import { patternForDay } from '../logic/patterns.ts';
+import { type DoorPattern, patternForDay } from '../logic/patterns.ts';
 import { BellIcon } from './bell-icon.tsx';
+import { BowIcon } from './bow-icon.tsx';
 
 export type DoorState = 'locked' | 'available' | 'opened';
 export type SpecialDay = 24 | 31;
@@ -21,7 +22,7 @@ export type GiftDoorProps = {
  * grid row never collapses when a special day is the last item.
  */
 const DAY_24_LAYOUT =
-  'col-span-1 row-span-1 aspect-square lg:row-start-4 lg:row-span-2';
+  'col-span-1 row-span-1 aspect-square lg:row-start-4 lg:col-start-6 lg:row-span-2';
 const DAY_31_LAYOUT =
   'col-span-2 row-span-2 aspect-square sm:col-span-3 sm:row-span-1 sm:aspect-auto sm:min-h-40 md:col-start-3 md:col-span-2 lg:col-start-2 lg:col-span-5 lg:min-h-0';
 
@@ -31,11 +32,27 @@ const SPECIAL_LAYOUT: Record<SpecialDay, string> = {
 };
 
 const DOOR_BASE =
-  'gift-door door-enter group relative flex h-full w-full touch-manipulation items-center justify-center overflow-hidden rounded-2xl border select-none transition duration-200 ease-in-out';
+  'gift-door door-enter group relative flex h-full w-full touch-manipulation items-center justify-center rounded-2xl border select-none transition duration-200 ease-in-out';
 const DOOR_ACTIVE =
-  'cursor-pointer hover:-translate-y-3 hover:scale-110 active:translate-y-px';
+  'cursor-pointer hover:scale-110 active:-translate-y-2 active:scale-115';
 const DOOR_LOCKED = 'cursor-not-allowed opacity-60 saturate-50';
-const DOOR_TODAY = 'outline outline-2 outline-gold outline-offset-2';
+const DOOR_TODAY = 'outline outline-4 outline-gold outline-offset-2';
+const DOOR_SPECIAL = 'door-gold';
+const DOOR_HEART = 'door-hearts';
+const DOOR_HEART_OUTLINE =
+  'outline outline-4 outline-passion outline-offset-2';
+const HEART_DAY = 18;
+
+const BOW_CLASS =
+  'pointer-events-none absolute -top-3 left-1/2 w-8 -translate-x-1/2 drop-shadow-sm sm:w-9';
+const BOW_COLORS: Record<DoorPattern, string> = {
+  'door-polka': 'text-candy',
+  'door-stripes': 'text-berry',
+  'door-teal': 'text-teal',
+};
+
+const SHIMMER_CLIP =
+  'pointer-events-none absolute inset-0 overflow-hidden rounded-2xl';
 
 const NUMBER_BADGE_BASE =
   'absolute top-2 left-2 flex items-center justify-center rounded-full bg-white font-bold text-ink shadow-sm';
@@ -60,15 +77,16 @@ function labelFor(day: number, state: DoorState, special: boolean): string {
   return `Abrir el ${kind.toLowerCase()} del día ${day}`;
 }
 
-export function GiftDoor({
-  day,
-  index,
-  state,
-  today,
-  onOpen,
-}: GiftDoorProps) {
+export function GiftDoor({ day, index, state, today, onOpen }: GiftDoorProps) {
   const locked = state === 'locked';
   const special = isSpecialDay(day);
+  const heart = day === HEART_DAY;
+  const pattern = patternForDay(day);
+  const bowColor = special
+    ? 'text-gold'
+    : heart
+      ? 'text-beet'
+      : BOW_COLORS[pattern];
 
   return (
     <button
@@ -80,13 +98,23 @@ export function GiftDoor({
       className={[
         DOOR_BASE,
         special ? SPECIAL_LAYOUT[day as SpecialDay] : 'aspect-square',
-        special ? 'door-gold border-amber-200/80' : patternForDay(day),
-        special ? '' : 'border-white/40',
-        today ? DOOR_TODAY : '',
+        special ? DOOR_SPECIAL : heart ? DOOR_HEART : pattern,
+        special
+          ? 'border-amber-200/80'
+          : heart
+            ? 'border-rose-200/70'
+            : 'border-white/40',
+        heart ? DOOR_HEART_OUTLINE : today ? DOOR_TODAY : '',
         locked ? DOOR_LOCKED : DOOR_ACTIVE,
       ].join(' ')}
     >
-      {special && <span aria-hidden='true' className='door-shimmer' />}
+      <BowIcon className={`${BOW_CLASS} ${bowColor}`} />
+
+      {special && (
+        <span aria-hidden='true' className={SHIMMER_CLIP}>
+          <span className='door-shimmer' />
+        </span>
+      )}
 
       <span className={special ? NUMBER_BADGE_SPECIAL : NUMBER_BADGE_NORMAL}>
         {day}

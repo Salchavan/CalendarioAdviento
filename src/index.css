@@ -21,6 +21,8 @@
   --color-candy: #db2777;
   --color-teal: #0f766e;
   --color-gold: #d4a017;
+  --color-beet: #881337;
+  --color-passion: #dc143c;
 }
 
 html {
@@ -64,6 +66,7 @@ body {
     rgba(255, 255, 255, 0.28) 0%,
     rgba(255, 255, 255, 0) 42%
   );
+  border-radius: inherit;
   pointer-events: none;
 }
 
@@ -93,12 +96,23 @@ body {
 .door-gold {
   background-color: #d4a017;
   background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26' viewBox='0 0 26 26'%3E%3Cpath d='M10 2h6v8h8v6h-8v8h-6v-8H2v-6h8z' fill='%238a6100' fill-opacity='0.55'/%3E%3C/svg%3E"),
     radial-gradient(
       circle at 30% 20%,
       #fff4b8 0%,
       rgba(255, 244, 184, 0) 45%
     ),
     linear-gradient(135deg, #b8860b 0%, #f2c94c 38%, #d4a017 58%, #f7e07a 100%);
+  background-size:
+    26px 26px,
+    auto,
+    auto;
+}
+
+.door-hearts {
+  background-color: var(--color-beet);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z' fill='%23f9a8d4'/%3E%3C/svg%3E");
+  background-size: 24px 24px;
 }
 
 .door-shimmer {
