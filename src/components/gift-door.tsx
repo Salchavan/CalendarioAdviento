@@ -1,8 +1,9 @@
-import type { CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { isSpecialDay } from '../logic/calendar.ts';
 import { type DoorPattern, patternForDay } from '../logic/patterns.ts';
 import { BellIcon } from './bell-icon.tsx';
 import { BowIcon } from './bow-icon.tsx';
+import { ScratchCover } from './scratch-cover.tsx';
 
 export type DoorState = 'locked' | 'available' | 'opened';
 export type SpecialDay = 24 | 31;
@@ -44,7 +45,7 @@ const DOOR_HEART_OUTLINE =
 const HEART_DAY = 18;
 
 const BOW_CLASS =
-  'pointer-events-none absolute -top-3 left-1/2 w-8 -translate-x-1/2 drop-shadow-sm sm:w-9';
+  'pointer-events-none absolute -top-3 left-1/2 z-10 w-8 -translate-x-1/2 drop-shadow-sm sm:w-9';
 const BOW_COLORS: Record<DoorPattern, string> = {
   'door-polka': 'text-candy',
   'door-stripes': 'text-berry',
@@ -55,7 +56,7 @@ const SHIMMER_CLIP =
   'pointer-events-none absolute inset-0 overflow-hidden rounded-2xl';
 
 const NUMBER_BADGE_BASE =
-  'absolute top-2 left-2 flex items-center justify-center rounded-full bg-white font-bold text-ink shadow-sm';
+  'absolute top-2 left-2 z-10 flex items-center justify-center rounded-full bg-white font-bold text-ink shadow-sm';
 const NUMBER_BADGE_NORMAL = `${NUMBER_BADGE_BASE} size-7 text-xs sm:size-8 sm:text-sm`;
 const NUMBER_BADGE_SPECIAL = `${NUMBER_BADGE_BASE} size-8 text-sm lg:size-10 lg:text-base`;
 
@@ -78,10 +79,12 @@ function labelFor(day: number, state: DoorState, special: boolean): string {
 }
 
 export function GiftDoor({ day, index, state, today, onOpen }: GiftDoorProps) {
+  const [scratched, setScratched] = useState(false);
   const locked = state === 'locked';
   const special = isSpecialDay(day);
   const heart = day === HEART_DAY;
   const pattern = patternForDay(day);
+  const needsScratch = state === 'available' && !scratched;
   const bowColor = special
     ? 'text-gold'
     : heart
@@ -93,7 +96,12 @@ export function GiftDoor({ day, index, state, today, onOpen }: GiftDoorProps) {
       type='button'
       disabled={locked}
       aria-label={labelFor(day, state, special)}
-      onClick={() => onOpen(day)}
+      onClick={(event) => {
+        // A plain tap on an unscratched door must not open it; keyboard
+        // activation (detail 0) stays available for accessibility.
+        if (needsScratch && event.detail > 0) return;
+        onOpen(day);
+      }}
       style={{ '--door-index': index } as CSSProperties}
       className={[
         DOOR_BASE,
@@ -169,6 +177,15 @@ export function GiftDoor({ day, index, state, today, onOpen }: GiftDoorProps) {
             />
           </svg>
         </span>
+      )}
+
+      {needsScratch && (
+        <ScratchCover
+          onComplete={() => {
+            setScratched(true);
+            onOpen(day);
+          }}
+        />
       )}
     </button>
   );

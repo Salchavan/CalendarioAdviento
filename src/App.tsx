@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { CalendarGrid } from './components/calendar-grid.tsx';
+import { GiftModal } from './components/gift-modal.tsx';
 
 function App() {
   const [now] = useState(() => new Date());
-  const [, setSelectedDay] = useState<number | null>(null);
+  const [selectedDay, setSelectedDay] = useState<number | null>(null);
 
   return (
     <main className='mx-auto flex min-h-svh w-full max-w-5xl flex-col items-center px-4 py-12 sm:py-16'>
@@ -33,6 +34,8 @@ function App() {
       </header>
 
       <CalendarGrid now={now} onOpen={setSelectedDay} />
+
+      <GiftModal day={selectedDay} onClose={() => setSelectedDay(null)} />
     </main>
   );
 }

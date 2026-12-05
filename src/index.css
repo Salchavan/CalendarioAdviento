@@ -175,6 +175,11 @@ body {
   }
 }
 
+dialog::backdrop {
+  background-color: rgb(31 41 55 / 0.62);
+  backdrop-filter: blur(3px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
