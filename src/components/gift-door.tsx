@@ -1,98 +1,119 @@
-import type { CSSProperties } from 'react'
-import { patternForDay } from '../lib/patterns.ts'
-import { BellIcon } from './bell-icon.tsx'
+import type { CSSProperties } from 'react';
+import { isSpecialDay } from '../logic/calendar.ts';
+import { patternForDay } from '../logic/patterns.ts';
+import { BellIcon } from './bell-icon.tsx';
 
-export type DoorState = 'locked' | 'available' | 'opened'
+export type DoorState = 'locked' | 'available' | 'opened';
+export type SpecialDay = 24 | 31;
 
 export type GiftDoorProps = {
-  day: number
-  index: number
-  state: DoorState
-  special: boolean
-  today: boolean
-  onOpen: (day: number) => void
-  className?: string
-}
+  day: number;
+  index: number;
+  state: DoorState;
+  today: boolean;
+  onOpen: (day: number) => void;
+};
+
+/*
+ * All door styling lives here: grid placement, pattern, states and badges.
+ * Day 24 grows two rows on desktop; day 31 becomes a wide banner once there
+ * are three or more columns. Both keep an intrinsic square on phones so the
+ * grid row never collapses when a special day is the last item.
+ */
+const DAY_24_LAYOUT =
+  'col-span-1 row-span-1 aspect-square lg:row-start-4 lg:row-span-2';
+const DAY_31_LAYOUT =
+  'col-span-2 row-span-2 aspect-square sm:col-span-3 sm:row-span-1 sm:aspect-auto sm:min-h-40 md:col-start-3 md:col-span-2 lg:col-start-2 lg:col-span-5 lg:min-h-0';
+
+const SPECIAL_LAYOUT: Record<SpecialDay, string> = {
+  24: DAY_24_LAYOUT,
+  31: DAY_31_LAYOUT,
+};
+
+const DOOR_BASE =
+  'gift-door door-enter group relative flex h-full w-full touch-manipulation items-center justify-center overflow-hidden rounded-2xl border select-none transition duration-200 ease-in-out';
+const DOOR_ACTIVE =
+  'cursor-pointer hover:-translate-y-3 hover:scale-110 active:translate-y-px';
+const DOOR_LOCKED = 'cursor-not-allowed opacity-60 saturate-50';
+const DOOR_TODAY = 'outline outline-2 outline-gold outline-offset-2';
+
+const NUMBER_BADGE_BASE =
+  'absolute top-2 left-2 flex items-center justify-center rounded-full bg-white font-bold text-ink shadow-sm';
+const NUMBER_BADGE_NORMAL = `${NUMBER_BADGE_BASE} size-7 text-xs sm:size-8 sm:text-sm`;
+const NUMBER_BADGE_SPECIAL = `${NUMBER_BADGE_BASE} size-8 text-sm lg:size-10 lg:text-base`;
+
+const BELL_BASE = 'bell text-white drop-shadow-[0_2px_5px_rgba(0,0,0,0.35)]';
+const BELL_NORMAL = `${BELL_BASE} h-10 w-10 sm:h-12 sm:w-12`;
+const BELL_SPECIAL = `${BELL_BASE} h-14 w-14 lg:h-24 lg:w-24`;
+
+const CORNER_LOCK = 'absolute right-2 bottom-2 text-white/90';
+const CORNER_OPENED =
+  'absolute right-2 bottom-2 flex items-center justify-center rounded-full bg-white text-pine shadow-sm';
 
 function labelFor(day: number, state: DoorState, special: boolean): string {
-  const kind = special ? 'Regalo especial' : 'Regalo'
+  const kind = special ? 'Regalo especial' : 'Regalo';
 
-  if (state === 'locked') return `${kind} del día ${day}, todavía cerrado`
-  if (state === 'opened') return `Volver a abrir el ${kind.toLowerCase()} del día ${day}`
+  if (state === 'locked') return `${kind} del día ${day}, todavía cerrado`;
+  if (state === 'opened')
+    return `Volver a abrir el ${kind.toLowerCase()} del día ${day}`;
 
-  return `Abrir el ${kind.toLowerCase()} del día ${day}`
+  return `Abrir el ${kind.toLowerCase()} del día ${day}`;
 }
 
 export function GiftDoor({
   day,
   index,
   state,
-  special,
   today,
   onOpen,
-  className = '',
 }: GiftDoorProps) {
-  const locked = state === 'locked'
+  const locked = state === 'locked';
+  const special = isSpecialDay(day);
 
   return (
     <button
-      type="button"
+      type='button'
       disabled={locked}
       aria-label={labelFor(day, state, special)}
       onClick={() => onOpen(day)}
       style={{ '--door-index': index } as CSSProperties}
       className={[
-        'gift-door door-enter group relative flex w-full touch-manipulation items-center justify-center overflow-hidden rounded-2xl border select-none',
-        special ? '' : 'aspect-square',
-        special ? 'door-gold' : patternForDay(day),
-        special ? 'border-amber-200/80' : 'border-white/40',
-        today ? 'ring-2 ring-gold ring-offset-2 ring-offset-cream' : '',
-        locked
-          ? 'cursor-not-allowed opacity-60 saturate-50'
-          : 'cursor-pointer hover:-translate-y-0.5 active:translate-y-px',
-        className,
+        DOOR_BASE,
+        special ? SPECIAL_LAYOUT[day as SpecialDay] : 'aspect-square',
+        special ? 'door-gold border-amber-200/80' : patternForDay(day),
+        special ? '' : 'border-white/40',
+        today ? DOOR_TODAY : '',
+        locked ? DOOR_LOCKED : DOOR_ACTIVE,
       ].join(' ')}
     >
-      {special && <span aria-hidden="true" className="door-shimmer" />}
+      {special && <span aria-hidden='true' className='door-shimmer' />}
 
-      <span
-        className={[
-          'absolute top-2 left-2 flex items-center justify-center rounded-full bg-white font-bold text-ink shadow-sm',
-          special
-            ? 'size-8 text-sm sm:size-8 sm:text-sm lg:size-10 lg:text-base'
-            : 'size-7 text-xs sm:size-8 sm:text-sm',
-        ].join(' ')}
-      >
+      <span className={special ? NUMBER_BADGE_SPECIAL : NUMBER_BADGE_NORMAL}>
         {day}
       </span>
 
-      <BellIcon
-        className={[
-          'bell text-white drop-shadow-[0_2px_5px_rgba(0,0,0,0.35)]',
-          special ? 'h-14 w-14 lg:h-24 lg:w-24' : 'h-10 w-10 sm:h-12 sm:w-12',
-        ].join(' ')}
-      />
+      <BellIcon className={special ? BELL_SPECIAL : BELL_NORMAL} />
 
       {locked && (
-        <span aria-hidden="true" className="absolute right-2 bottom-2 text-white/90">
+        <span aria-hidden='true' className={CORNER_LOCK}>
           <svg
-            viewBox="0 0 24 24"
-            fill="none"
+            viewBox='0 0 24 24'
+            fill='none'
             className={special ? 'size-5 lg:size-7' : 'size-4 sm:size-5'}
           >
             <rect
-              x="4.5"
-              y="10.5"
-              width="15"
-              height="10"
-              rx="2"
-              stroke="currentColor"
-              strokeWidth="2"
+              x='4.5'
+              y='10.5'
+              width='15'
+              height='10'
+              rx='2'
+              stroke='currentColor'
+              strokeWidth='2'
             />
             <path
-              d="M8 10.5V7a4 4 0 0 1 8 0v3.5"
-              stroke="currentColor"
-              strokeWidth="2"
+              d='M8 10.5V7a4 4 0 0 1 8 0v3.5'
+              stroke='currentColor'
+              strokeWidth='2'
             />
           </svg>
         </span>
@@ -100,27 +121,27 @@ export function GiftDoor({
 
       {state === 'opened' && (
         <span
-          aria-hidden="true"
+          aria-hidden='true'
           className={[
-            'absolute right-2 bottom-2 flex items-center justify-center rounded-full bg-white text-pine shadow-sm',
+            CORNER_OPENED,
             special ? 'size-6 lg:size-8' : 'size-5 sm:size-6',
           ].join(' ')}
         >
           <svg
-            viewBox="0 0 24 24"
-            fill="none"
+            viewBox='0 0 24 24'
+            fill='none'
             className={special ? 'size-4 lg:size-5' : 'size-3.5 sm:size-4'}
           >
             <path
-              d="m5 12.5 4 4L19 7"
-              stroke="currentColor"
-              strokeWidth="2.5"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+              d='m5 12.5 4 4L19 7'
+              stroke='currentColor'
+              strokeWidth='2.5'
+              strokeLinecap='round'
+              strokeLinejoin='round'
             />
           </svg>
         </span>
       )}
     </button>
-  )
+  );
 }
