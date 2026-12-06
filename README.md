@@ -1,0 +1,192 @@
+# Calendario de Adviento para Maia
+
+Calendario de adviento web con 31 regalos, hecho para Maia de parte de Salvador.
+
+**Demo:** https://Salchavan.github.io/CalendarioAdviento/
+
+---
+
+## Qué es
+
+Una página única con 31 puertas, una por cada día de diciembre de 2026. Cada puerta
+guarda un regalo: una foto, un vídeo, un poema o una canción de Spotify.
+
+Las puertas se abren según la fecha local de quien visita la página: solo se puede
+abrir el día actual y los anteriores. Los regalos ya abiertos quedan marcados y se
+pueden volver a visitar.
+
+Los días **24** y **31** son especiales: puertas doradas, secuencia de revelado de
+3 segundos, fanfarria y más confeti.
+
+## Características
+
+- 31 puertas responsive, de 2 a 6 columnas según el ancho.
+- Desbloqueo por fecha local, sin backend.
+- Rasca y gana para desenvolver: hay que pulsar y arrastrar, no basta un clic.
+- Sonidos locales de envoltorio y confeti, más una fanfarria sintetizada.
+- Confeti en canvas, cargado solo cuando hace falta.
+- Modal con foto, vídeo, poema o reproductor de Spotify.
+- Estado de regalos abiertos persistido en `localStorage`.
+- Animaciones CSS, respeto por `prefers-reduced-motion`.
+- Sin indexación: `noindex` y `robots.txt`.
+- Vista previa para WhatsApp con metadatos Open Graph.
+- Sin APIs externas ni imágenes remotas. Todo el contenido vive en `public/`.
+
+## Stack
+
+| Pieza | Uso |
+| --- | --- |
+| React 19 | Interfaz |
+| TypeScript | Tipos y lógica |
+| Vite 8 | Desarrollo y build |
+| Tailwind CSS 4 | Estilos |
+| Zustand 5 | Estado persistido |
+| Canvas 2D | Confeti |
+| Web Audio | Fanfarria |
+
+No hay librería de animación: todo se resuelve con CSS, canvas y Web Audio.
+
+## Estructura
+
+```text
+public/
+  confeti.mp3              sonido al completar el desenvolvimiento
+  envoltorio.mp3           sonido en bucle mientras se rasca
+  favicon.svg
+  robots.txt
+  fonts/great-vibes-latin.woff2
+  gifts/                   fotos y vídeos (pendiente de contenido real)
+  og.png                   imagen para compartir, 1200x630 (pendiente)
+
+src/
+  App.tsx                  cabecera, estado de apertura y modal
+  components/
+    calendar-grid.tsx      rejilla de las 31 puertas
+    gift-door.tsx          estilos, patrones y estados de cada puerta
+    gift-modal.tsx         modal del regalo
+    gift-content.tsx       foto, vídeo, poema y canción
+    unwrap-overlay.tsx     rasca y gana, secuencia especial
+    bell-icon.tsx
+    bow-icon.tsx
+  data/
+    gifts.ts               contenido de los 31 regalos
+    gifts.test.ts          tests de los datos (en pausa)
+  logic/
+    calendar.ts            fechas, días especiales, puertas que se abren
+    patterns.ts            patrones y colores deterministas
+    spotify.ts             validación de enlaces de Spotify
+    assets.ts              rutas respetando la base de Vite
+    confetti.ts            confeti en canvas
+    sound.ts               sonidos de envoltorio, confeti y fanfarria
+  store/
+    calendar-store.ts      regalos abiertos persistidos
+  index.css                tema, patrones y animaciones
+```
+
+## Contenido de los regalos
+
+Todo el contenido se define en `src/data/gifts.ts`. Cada entrada tiene un tipo:
+
+```ts
+{ day: 1, type: 'picture', title: '...', src: 'gifts/dia-01.webp', alt: '...' }
+{ day: 2, type: 'video', title: '...', src: 'gifts/dia-02.mp4', poster: 'gifts/dia-02.jpg' }
+{ day: 3, type: 'poem', title: '...', lines: ['verso 1', 'verso 2'] }
+{ day: 4, type: 'song', title: '...', url: 'https://open.spotify.com/track/...' }
+```
+
+Indicaciones:
+
+- Fotos y vídeos: archivos dentro de `public/gifts/`. En `gifts.ts` se escribe la
+  ruta sin la barra inicial, por ejemplo `gifts/dia-01.webp`.
+- Canciones: enlace completo de Spotify. Los enlaces cortos `spotify.link` no
+  valen porque necesitan una petición de red para resolverse.
+- Poemas: un verso por línea.
+- Los textos y archivos actuales son de ejemplo y se sustituyen por el contenido
+  real.
+
+También falta `public/og.png` (1200x630) para la vista previa al compartir.
+
+## Desarrollo
+
+Requisitos: Node.js y npm.
+
+```bash
+npm install
+npm run dev       # servidor de desarrollo
+npm run build     # comprueba tipos y genera dist/
+npm run preview   # sirve el build
+npm run lint      # oxlint
+npm test          # tests de datos (en pausa)
+```
+
+Los tests usan el runner nativo de Node con eliminación de tipos, sin Vitest. Por
+ahora están en pausa y no forman parte del flujo de trabajo.
+
+## Despliegue
+
+El proyecto se publica en GitHub Pages bajo la ruta `/CalendarioAdviento/`. Esa
+base está configurada en `vite.config.ts`, y `assetUrl()` la aplica a los archivos
+de `public/`.
+
+```bash
+npm run build
+```
+
+El contenido de `dist/` es lo que se publica. GitHub Pages no permite enviar
+cabeceras HTTP, así que la desindexación depende de la meta `robots` y de
+`public/robots.txt`.
+
+## Plan de desarrollo
+
+### Fase 1 — Base y marca ✅
+
+- Scaffold de Vite, React, TypeScript y Tailwind 4.
+- Base `/CalendarioAdviento/`, metadatos, `noindex`, Open Graph y `robots.txt`.
+- Paleta, tipografía cursiva autoalojada y cabecera.
+
+### Fase 2 — Lógica y datos ✅
+
+- Fechas de diciembre de 2026, días que se abren y días especiales.
+- Validación de enlaces de Spotify.
+- Los 31 regalos y sus tipos.
+
+### Fase 3 — Puertas ✅
+
+- 31 puertas con patrones SVG/CSS deterministas.
+- Estados cerrada, disponible y abierta.
+- Diseño especial para los días 24 y 31, variante del día 18.
+- La puerta del día actual se resalta.
+
+### Fase 4 — Desenvolver y modal ✅
+
+- Rasca y gana con puntero o dedo.
+- Sonido de envoltorio solo durante la acción.
+- Modal con foto, vídeo, poema o Spotify.
+- Confeti y sonido al completar.
+- Regalos abiertos persistidos y atenuados en la rejilla.
+- Los regalos ya abiertos saltan directos al modal.
+
+### Fase 5 — Días especiales ✅
+
+- Secuencia dorada obligatoria de 3 segundos para los días 24 y 31.
+- Fanfarria sintetizada y confeti reforzado.
+- La secuencia se lanza después del rasca y gana.
+
+### Fase 6 — Contenido real ⏳
+
+- Sustituir los 31 regalos de ejemplo por fotos, vídeos, poemas y canciones.
+- Añadir `public/og.png`.
+- Revisar textos, títulos y créditos.
+
+### Fase 7 — Verificación y publicación ⏳
+
+- Probar en móvil y escritorio, incluido el rasca y gana táctil.
+- Comprobar carga lenta, peso de medios y reproducción de vídeo.
+- Revisar accesibilidad, teclado, foco y movimiento reducido.
+- Publicar `dist/` en GitHub Pages.
+
+## Privacidad
+
+No hay backend ni analítica. El estado de las puertas abiertas se guarda solo en el
+navegador, bajo la clave `calendario-adviento`. Los iframes de Spotify solo se
+cargan al abrir un regalo de tipo canción.
