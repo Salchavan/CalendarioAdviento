@@ -1,7 +1,10 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { findGift } from '../data/gifts.ts';
+import { assetUrl } from '../logic/assets.ts';
 import { isSpecialDay } from '../logic/calendar.ts';
+import { useCalendarStore } from '../store/calendar-store.ts';
 import { GiftContent } from './gift-content.tsx';
+import { PhotoPuzzle } from './photo-puzzle.tsx';
 
 type GiftModalProps = {
   day: number;
@@ -14,10 +17,25 @@ const PANEL_CLASS =
   'gift-modal relative max-h-[90svh] w-full max-w-lg overflow-y-auto rounded-3xl bg-cream p-5 shadow-2xl sm:p-7';
 const CLOSE_CLASS =
   'absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-white/80 text-ink shadow-sm transition hover:bg-white';
+const REPLAY_CLASS =
+  'mt-4 w-full rounded-full border border-pine/20 bg-white/70 px-4 py-2 text-sm font-semibold text-pine transition hover:bg-white';
 
 export function GiftModal({ day, onClose }: GiftModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [replaying, setReplaying] = useState(false);
   const gift = findGift(day);
+  const solvedDays = useCalendarStore((state) => state.solvedDays);
+  const markSolved = useCalendarStore((state) => state.markSolved);
+  const solved = solvedDays.includes(day);
+
+  const handlePhotoSolved = () => {
+    markSolved(day);
+    setReplaying(false);
+
+    void import('../logic/confetti.ts').then(({ launchConfetti }) => {
+      launchConfetti({ count: 120, duration: 2000 });
+    });
+  };
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -93,7 +111,27 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
           {gift.title}
         </h2>
 
-        <GiftContent gift={gift} />
+        {gift.type === 'picture' && (!solved || replaying) ? (
+          <PhotoPuzzle
+            src={assetUrl(gift.src)}
+            alt={gift.alt}
+            onSolved={handlePhotoSolved}
+          />
+        ) : (
+          <>
+            <GiftContent gift={gift} />
+
+            {gift.type === 'picture' && solved && (
+              <button
+                type='button'
+                onClick={() => setReplaying(true)}
+                className={REPLAY_CLASS}
+              >
+                Armar de nuevo
+              </button>
+            )}
+          </>
+        )}
       </div>
     </div>
   );
