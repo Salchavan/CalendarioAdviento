@@ -65,44 +65,154 @@ src/
     gift-door.tsx          estilos, patrones y estados de cada puerta
     gift-modal.tsx         modal del regalo
     gift-content.tsx       foto, vídeo, poema y canción
+    photo-puzzle.tsx       puzzle de las fotos
     unwrap-overlay.tsx     rasca y gana, secuencia especial
     bell-icon.tsx
     bow-icon.tsx
   data/
-    gifts.ts               contenido de los 31 regalos
+    gifts.json             contenido editable de los 31 regalos
+    gifts.ts               tipos y búsqueda de regalos
     gifts.test.ts          tests de los datos (en pausa)
   logic/
     calendar.ts            fechas, días especiales, puertas que se abren
     patterns.ts            patrones y colores deterministas
+    puzzle.ts              rejilla y desorden del puzzle
     spotify.ts             validación de enlaces de Spotify
     assets.ts              rutas respetando la base de Vite
     confetti.ts            confeti en canvas
     sound.ts               sonidos de envoltorio, confeti y fanfarria
   store/
-    calendar-store.ts      regalos abiertos persistidos
+    calendar-store.ts      regalos abiertos y resueltos, persistidos
   index.css                tema, patrones y animaciones
 ```
 
 ## Contenido de los regalos
 
-Todo el contenido se define en `src/data/gifts.ts`. Cada entrada tiene un tipo:
+Todo el contenido editable vive en **`src/data/gifts.json`**. No hace falta tocar
+código para cambiar fotos, vídeos, poemas ni canciones.
 
-```ts
-{ day: 1, type: 'picture', title: '...', src: 'gifts/dia-01.webp', alt: '...' }
-{ day: 2, type: 'video', title: '...', src: 'gifts/dia-02.mp4', poster: 'gifts/dia-02.jpg' }
-{ day: 3, type: 'poem', title: '...', lines: ['verso 1', 'verso 2'] }
-{ day: 4, type: 'song', title: '...', url: 'https://open.spotify.com/track/...' }
+El archivo tiene un único objeto con una lista `gifts`, y dentro un objeto por día
+(31 en total):
+
+```json
+{
+  "gifts": [
+    {
+      "day": 1,
+      "type": "picture",
+      "title": "La primera nieve",
+      "src": "gifts/dia-01.webp",
+      "alt": "Foto de ejemplo del día 1",
+      "caption": "Donde empezó todo."
+    }
+  ]
+}
 ```
 
-Indicaciones:
+### Campos según el tipo
 
-- Fotos y vídeos: archivos dentro de `public/gifts/`. En `gifts.ts` se escribe la
-  ruta sin la barra inicial, por ejemplo `gifts/dia-01.webp`.
-- Canciones: enlace completo de Spotify. Los enlaces cortos `spotify.link` no
-  valen porque necesitan una petición de red para resolverse.
-- Poemas: un verso por línea.
-- Los textos y archivos actuales son de ejemplo y se sustituyen por el contenido
-  real.
+**Foto** (`"type": "picture"`)
+
+```json
+{
+  "day": 1,
+  "type": "picture",
+  "title": "La primera nieve",
+  "src": "gifts/dia-01.webp",
+  "alt": "Descripción de la foto para lectores de pantalla",
+  "caption": "Texto opcional bajo la foto"
+}
+```
+
+**Vídeo** (`"type": "video"`)
+
+```json
+{
+  "day": 2,
+  "type": "video",
+  "title": "Momentos en bucle",
+  "src": "gifts/dia-02.mp4",
+  "poster": "gifts/dia-02.jpg",
+  "caption": "Texto opcional bajo el vídeo"
+}
+```
+
+`poster` es la imagen que se ve antes de dar al play. Es obligatoria.
+
+**Poema** (`"type": "poem"`)
+
+```json
+{
+  "day": 3,
+  "type": "poem",
+  "title": "Diciembre",
+  "lines": [
+    "En diciembre la luz se hace casa",
+    "y en tu risa se queda a vivir"
+  ],
+  "author": "Autor opcional"
+}
+```
+
+Cada elemento de `lines` es un verso. Para dejar un espacio entre estrofas, añade
+una línea vacía: `""`.
+
+**Canción** (`"type": "song"`)
+
+```json
+{
+  "day": 4,
+  "type": "song",
+  "title": "Nuestra canción",
+  "url": "https://open.spotify.com/track/0bYg9bo50gSsH3LtXe2SQn",
+  "note": "Texto opcional bajo el reproductor"
+}
+```
+
+El enlace debe ser completo, del tipo `https://open.spotify.com/track/...`,
+`/album/...`, `/playlist/...` o `/episode/...`. Los enlaces cortos `spotify.link`
+no valen porque necesitan una petición de red para resolverse.
+
+### Dónde van las fotos y los vídeos
+
+Los archivos van en **`public/gifts/`**. En el JSON se escribe la ruta **sin la
+barra inicial**:
+
+| Archivo real | Valor en el JSON |
+| --- | --- |
+| `public/gifts/dia-01.webp` | `"gifts/dia-01.webp"` |
+| `public/gifts/dia-02.mp4` | `"gifts/dia-02.mp4"` |
+
+Al compilar, Vite copia `public/` tal cual a `dist/`, así que la ruta final es
+`/CalendarioAdviento/gifts/dia-01.webp`. El helper `assetUrl()` añade la base del
+sitio; no la escribas a mano.
+
+El nombre del archivo es libre. Los nombres `dia-01`, `dia-02`, … son solo una
+convención. Lo importante es que coincidan con el JSON.
+
+Formatos recomendados:
+
+- Fotos: `.webp` a unos 1200–1600 px de ancho. Si usas `.jpg` o `.png` también
+  funciona; cambia la extensión en el JSON.
+- Vídeos: `.mp4` con códec H.264. Mejor cortos y ligeros (menos de 10–15 MB).
+- Póster del vídeo: `.jpg` o `.webp`, del mismo tamaño que el vídeo.
+
+### Cómo editar el JSON
+
+- Usa comillas dobles en claves y textos. Las comillas simples no son válidas.
+- Separa cada objeto con una coma, salvo el último de la lista.
+- No dejes una coma detrás del último campo de un objeto (JSON no la permite).
+- Mantén los 31 días, con `day` del `1` al `31` y sin repetir.
+- El campo `type` debe ser exactamente `picture`, `video`, `poem` o `song`.
+- Los campos `caption`, `note` y `author` son opcionales; el resto no.
+- Para comprobar que el JSON es válido antes de compilar:
+
+```bash
+node -e "JSON.parse(require('fs').readFileSync('src/data/gifts.json','utf8')); console.log('JSON válido')"
+```
+
+Si un día apunta a un archivo que no existe, el regalo muestra un aviso en lugar
+del contenido. El build no falla por eso.
 
 También falta `public/og.png` (1200x630) para la vista previa al compartir.
 
