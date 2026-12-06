@@ -3,17 +3,21 @@ import { CalendarGrid } from './components/calendar-grid.tsx';
 import { GiftModal } from './components/gift-modal.tsx';
 import { UnwrapOverlay } from './components/unwrap-overlay.tsx';
 import { isToday } from './logic/calendar.ts';
-import { primeAudio } from './logic/sound.ts';
 import { useCalendarStore } from './store/calendar-store.ts';
 
 function App() {
   const [now] = useState(() => new Date());
   const [unwrapping, setUnwrapping] = useState<number | null>(null);
   const [activeDay, setActiveDay] = useState<number | null>(null);
+  const openedDays = useCalendarStore((state) => state.openedDays);
   const markOpened = useCalendarStore((state) => state.markOpened);
 
   const handleOpen = (day: number) => {
-    primeAudio();
+    if (openedDays.includes(day)) {
+      setActiveDay(day);
+      return;
+    }
+
     setUnwrapping(day);
   };
 
