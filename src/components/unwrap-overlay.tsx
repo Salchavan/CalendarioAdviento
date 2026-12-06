@@ -1,42 +1,65 @@
-import { useEffect, useRef, useState } from 'react';
-import type { PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState } from "react";
+import type { PointerEvent as ReactPointerEvent } from "react";
 import {
   playConfettiSound,
+  playFanfare,
   startUnwrapSound,
   stopUnwrapSound,
-} from '../logic/sound.ts';
-import { GiftDoorFace } from './gift-door.tsx';
+} from "../logic/sound.ts";
+import { GiftDoorFace } from "./gift-door.tsx";
 
 type UnwrapOverlayProps = {
   day: number;
   today: boolean;
+  special: boolean;
   onDone: () => void;
 };
 
 /* Total pointer travel needed, so a single click does not open the gift. */
-const SCRATCH_DISTANCE = 1000;
+const SCRATCH_DISTANCE = 4500;
+const SPECIAL_REVEAL_MS = 3000;
 
 const OVERLAY_CLASS =
-  'unwrap-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm';
+  "unwrap-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm";
 
 type Point = {
   x: number;
   y: number;
 };
 
-export function UnwrapOverlay({ day, today, onDone }: UnwrapOverlayProps) {
+export function UnwrapOverlay({
+  day,
+  today,
+  special,
+  onDone,
+}: UnwrapOverlayProps) {
   const [shaking, setShaking] = useState(false);
+  const [revealing, setRevealing] = useState(false);
   const pressed = useRef(false);
   const travelled = useRef(0);
   const lastPoint = useRef<Point | null>(null);
   const completed = useRef(false);
+  const alive = useRef(true);
+  const revealTimer = useRef<number | null>(null);
+  const stopConfetti = useRef<(() => void) | null>(null);
   const doneRef = useRef(onDone);
 
   useEffect(() => {
     doneRef.current = onDone;
   }, [onDone]);
 
-  useEffect(() => stopUnwrapSound, []);
+  useEffect(() => {
+    alive.current = true;
+
+    return () => {
+      alive.current = false;
+      stopUnwrapSound();
+      if (revealTimer.current !== null) {
+        window.clearTimeout(revealTimer.current);
+      }
+      stopConfetti.current?.();
+    };
+  }, []);
 
   const finish = () => {
     if (completed.current) return;
@@ -47,7 +70,27 @@ export function UnwrapOverlay({ day, today, onDone }: UnwrapOverlayProps) {
     setShaking(false);
     stopUnwrapSound();
     playConfettiSound();
-    doneRef.current();
+
+    if (!special) {
+      doneRef.current();
+      return;
+    }
+
+    setRevealing(true);
+    playFanfare();
+
+    void import("../logic/confetti.ts").then(({ launchConfetti }) => {
+      if (!alive.current) return;
+      stopConfetti.current = launchConfetti({
+        count: 340,
+        duration: SPECIAL_REVEAL_MS + 400,
+      });
+    });
+
+    revealTimer.current = window.setTimeout(
+      () => doneRef.current(),
+      SPECIAL_REVEAL_MS,
+    );
   };
 
   const handlePointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
@@ -56,7 +99,7 @@ export function UnwrapOverlay({ day, today, onDone }: UnwrapOverlayProps) {
     pressed.current = true;
     travelled.current = 0;
     lastPoint.current = { x: event.clientX, y: event.clientY };
-    setShaking(true);
+
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
@@ -69,7 +112,7 @@ export function UnwrapOverlay({ day, today, onDone }: UnwrapOverlayProps) {
       event.clientX - last.x,
       event.clientY - last.y,
     );
-
+    setShaking(true);
     startUnwrapSound();
 
     if (travelled.current >= SCRATCH_DISTANCE) finish();
@@ -85,10 +128,18 @@ export function UnwrapOverlay({ day, today, onDone }: UnwrapOverlayProps) {
   };
 
   return (
-    <div className={OVERLAY_CLASS} aria-hidden='true'>
+    <div className={OVERLAY_CLASS} aria-hidden="true">
+      {revealing && (
+        <>
+          <span className="special-glow" />
+          <span className="special-rays" />
+        </>
+      )}
+
       <div
-        className={`unwrap-gift h-40 w-40 touch-none ${shaking ? 'is-shaking' : ''}`}
-        onPointerEnter={() => setShaking(true)}
+        className={`unwrap-gift h-40 w-40 touch-none ${
+          revealing ? "is-revealing" : shaking ? "is-shaking" : ""
+        }`}
         onPointerDown={handlePointerDown}
         onPointerMove={handlePointerMove}
         onPointerUp={handlePointerEnd}
@@ -97,7 +148,7 @@ export function UnwrapOverlay({ day, today, onDone }: UnwrapOverlayProps) {
           if (!pressed.current) setShaking(false);
         }}
       >
-        <GiftDoorFace day={day} today={today} state='available' />
+        <GiftDoorFace day={day} today={today} state="available" />
       </div>
     </div>
   );

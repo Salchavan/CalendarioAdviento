@@ -39,10 +39,13 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
     let cancelled = false;
     let stop: (() => void) | undefined;
 
+    const special = isSpecialDay(day);
+
     void import('../logic/confetti.ts').then(({ launchConfetti }) => {
       if (cancelled) return;
       stop = launchConfetti({
-        count: isSpecialDay(day) || day === 18 ? 220 : 140,
+        count: special ? 320 : day === 18 ? 200 : 140,
+        duration: special ? 3000 : 2400,
       });
     });
 

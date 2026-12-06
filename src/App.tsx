@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { CalendarGrid } from './components/calendar-grid.tsx';
 import { GiftModal } from './components/gift-modal.tsx';
 import { UnwrapOverlay } from './components/unwrap-overlay.tsx';
-import { isToday } from './logic/calendar.ts';
+import { isSpecialDay, isToday } from './logic/calendar.ts';
 import { useCalendarStore } from './store/calendar-store.ts';
 
 function App() {
@@ -60,6 +60,7 @@ function App() {
         <UnwrapOverlay
           day={unwrapping}
           today={isToday(unwrapping, now)}
+          special={isSpecialDay(unwrapping)}
           onDone={() => finishUnwrap(unwrapping)}
         />
       )}
