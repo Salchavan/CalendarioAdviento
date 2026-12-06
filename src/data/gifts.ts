@@ -31,7 +31,30 @@ export type SongGift = GiftBase & {
   note?: string
 }
 
-export type Gift = PictureGift | VideoGift | PoemGift | SongGift
+export type CarouselPhoto = {
+  src: string
+  alt: string
+  caption?: string
+}
+
+export type CarouselGift = GiftBase & {
+  type: 'carousel'
+  photos: readonly CarouselPhoto[]
+}
+
+export type TextGift = GiftBase & {
+  type: 'text'
+  body: readonly string[]
+  author?: string
+}
+
+export type Gift =
+  | PictureGift
+  | VideoGift
+  | PoemGift
+  | SongGift
+  | CarouselGift
+  | TextGift
 
 /*
  * El contenido vive en gifts.json para editarlo sin tocar código.

@@ -9,7 +9,8 @@ Calendario de adviento web con 31 regalos, hecho para Maia de parte de Salvador.
 ## Qué es
 
 Una página única con 31 puertas, una por cada día de diciembre de 2026. Cada puerta
-guarda un regalo: una foto, un vídeo, un poema o una canción de Spotify.
+guarda un regalo: una foto, un vídeo, un carrusel de fotos, un texto, un poema o una
+canción de Spotify.
 
 Las puertas se abren según la fecha local de quien visita la página: solo se puede
 abrir el día actual y los anteriores. Los regalos ya abiertos quedan marcados y se
@@ -25,7 +26,7 @@ Los días **24** y **31** son especiales: puertas doradas, secuencia de revelado
 - Rasca y gana para desenvolver: hay que pulsar y arrastrar, no basta un clic.
 - Sonidos locales de envoltorio y confeti, más una fanfarria sintetizada.
 - Confeti en canvas, cargado solo cuando hace falta.
-- Modal con foto, vídeo, poema o reproductor de Spotify.
+- Modal con foto, vídeo, carrusel, texto, poema o reproductor de Spotify.
 - Estado de regalos abiertos persistido en `localStorage`.
 - Animaciones CSS, respeto por `prefers-reduced-motion`.
 - Sin indexación: `noindex` y `robots.txt`.
@@ -64,7 +65,7 @@ src/
     calendar-grid.tsx      rejilla de las 31 puertas
     gift-door.tsx          estilos, patrones y estados de cada puerta
     gift-modal.tsx         modal del regalo
-    gift-content.tsx       foto, vídeo, poema y canción
+    gift-content.tsx       foto, vídeo, carrusel, texto, poema y canción
     photo-puzzle.tsx       puzzle de las fotos
     unwrap-overlay.tsx     rasca y gana, secuencia especial
     bell-icon.tsx
@@ -173,6 +174,48 @@ El enlace debe ser completo, del tipo `https://open.spotify.com/track/...`,
 `/album/...`, `/playlist/...` o `/episode/...`. Los enlaces cortos `spotify.link`
 no valen porque necesitan una petición de red para resolverse.
 
+**Carrusel de fotos** (`"type": "carousel"`)
+
+```json
+{
+  "day": 5,
+  "type": "carousel",
+  "title": "Nuestros recuerdos",
+  "photos": [
+    {
+      "src": "gifts/dia-05-1.jpg",
+      "alt": "Descripción de la primera foto",
+      "caption": "Texto opcional de la primera foto"
+    },
+    {
+      "src": "gifts/dia-05-2.jpg",
+      "alt": "Descripción de la segunda foto"
+    }
+  ]
+}
+```
+
+Cada foto lleva su `src` y su `alt`; `caption` es opcional. El carrusel muestra
+flechas, contador y puntos, y se maneja con ratón, dedo o teclado. Las fotos del
+carrusel no pasan por el puzzle; se ven directamente.
+
+**Texto** (`"type": "text"`)
+
+```json
+{
+  "day": 6,
+  "type": "text",
+  "title": "Una carta para ti",
+  "body": [
+    "Primer párrafo de la carta.",
+    "Segundo párrafo, con el texto que quieras."
+  ],
+  "author": "Firma opcional"
+}
+```
+
+Cada elemento de `body` es un párrafo. `author` es opcional.
+
 ### Dónde van las fotos y los vídeos
 
 Los archivos van en **`public/gifts/`**. En el JSON se escribe la ruta **sin la
@@ -203,7 +246,8 @@ Formatos recomendados:
 - Separa cada objeto con una coma, salvo el último de la lista.
 - No dejes una coma detrás del último campo de un objeto (JSON no la permite).
 - Mantén los 31 días, con `day` del `1` al `31` y sin repetir.
-- El campo `type` debe ser exactamente `picture`, `video`, `poem` o `song`.
+- El campo `type` debe ser exactamente `picture`, `video`, `carousel`, `text`,
+  `poem` o `song`.
 - Los campos `caption`, `note` y `author` son opcionales; el resto no.
 - Para comprobar que el JSON es válido antes de compilar:
 
@@ -215,6 +259,39 @@ Si un día apunta a un archivo que no existe, el regalo muestra un aviso en luga
 del contenido. El build no falla por eso.
 
 También falta `public/og.png` (1200x630) para la vista previa al compartir.
+
+### Lista de los regalos
+1. picture
+2. picture
+3. picture
+4. song / Corazon - Los autenticos decadentes
+5. video
+6. poem / Amor eterno
+7. picture
+8. picture
+9. song / Juntos - Abel Pintos
+10. picture
+11. picture
+12. poem / Estar contigo
+13. video
+14. song / Hacer un puente - La Franela
+15. picture
+16. picture
+17. song / Es el amor - Estelares
+18. carrusel picture
+19. poem / Media naranja
+20. picture
+21. picture
+22. picture
+23. song / All I Want for Chrismas is You - Mariah Carey
+24. 1000 Robux gift
+25. picture
+26. picture
+27. poem / 
+28. picture
+29. picture
+30. song / Frances limon
+31. carrusel picture
 
 ## Desarrollo
 

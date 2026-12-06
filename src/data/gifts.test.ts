@@ -46,6 +46,24 @@ describe('GIFTS', () => {
         );
       }
 
+      if (gift.type === 'carousel') {
+        assert.ok(gift.photos.length > 0, `day ${gift.day} needs photos`);
+        assert.ok(
+          gift.photos.every(
+            (photo) => photo.src.length > 0 && photo.alt.trim().length > 0,
+          ),
+          `day ${gift.day} needs src and alt in every photo`,
+        );
+      }
+
+      if (gift.type === 'text') {
+        assert.ok(gift.body.length > 0, `day ${gift.day} needs text`);
+        assert.ok(
+          gift.body.every((paragraph) => paragraph.trim().length > 0),
+          `day ${gift.day} has an empty paragraph`,
+        );
+      }
+
       if (gift.type === 'song') {
         assert.ok(
           parseSpotifyUrl(gift.url),
