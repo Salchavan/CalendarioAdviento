@@ -240,6 +240,10 @@ body {
   animation: overlay-out 180ms ease-in forwards;
 }
 
+.modal-dialog.is-closing {
+  animation: overlay-out 180ms ease-in forwards;
+}
+
 .gift-modal.is-closing {
   animation: gift-modal-out 180ms cubic-bezier(0.4, 0, 1, 1) forwards;
 }

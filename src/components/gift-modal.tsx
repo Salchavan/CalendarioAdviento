@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { findGift } from '../data/gifts.ts';
 import { assetUrl } from '../logic/assets.ts';
 import { isSpecialDay } from '../logic/calendar.ts';
@@ -24,10 +25,15 @@ const REPLAY_CLASS =
 const OUTSIDE_ARROW =
   'absolute top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-pine shadow-lg transition hover:bg-white focus-visible:outline-2 focus-visible:outline-gold sm:flex';
 const CLOSE_MS = 180;
+const FOCUSABLE =
+  'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), iframe, [tabindex]:not([tabindex="-1"])';
 
 export function GiftModal({ day, onClose }: GiftModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const closeTimer = useRef<number | null>(null);
+  const triggerRef = useRef<HTMLElement | null>(null);
+  const dayRef = useRef(day);
   const [closing, setClosing] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
@@ -79,19 +85,40 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
   };
 
   useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') requestClose();
-    };
+    const currentDay = dayRef.current;
+    triggerRef.current =
+      document.activeElement instanceof HTMLElement
+        ? document.activeElement
+        : null;
 
+    const main = document.querySelector('main');
     const previousOverflow = document.body.style.overflow;
+
     document.body.style.overflow = 'hidden';
-    document.addEventListener('keydown', onKeyDown);
+    main?.setAttribute('inert', '');
+    main?.setAttribute('aria-hidden', 'true');
     closeRef.current?.focus();
 
     return () => {
       document.body.style.overflow = previousOverflow;
-      document.removeEventListener('keydown', onKeyDown);
+      main?.removeAttribute('inert');
+      main?.removeAttribute('aria-hidden');
+
+      const fallback = document.querySelector<HTMLElement>(
+        `main button[aria-label$="día ${currentDay}"]`,
+      );
+      (triggerRef.current ?? fallback)?.focus();
     };
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') requestClose();
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+
+    return () => document.removeEventListener('keydown', onKeyDown);
   }, [requestClose]);
 
   useEffect(() => {
@@ -128,6 +155,36 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
     );
   };
 
+  const trapFocus = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key !== 'Tab') return;
+
+    const container = dialogRef.current;
+    if (!container) return;
+
+    const focusables = Array.from(
+      container.querySelectorAll<HTMLElement>(FOCUSABLE),
+    ).filter((element) => element.getClientRects().length > 0);
+
+    const first = focusables[0];
+    const last = focusables[focusables.length - 1];
+    if (!first || !last) return;
+
+    const active = document.activeElement;
+
+    if (event.shiftKey) {
+      if (active === first || !container.contains(active)) {
+        event.preventDefault();
+        last.focus();
+      }
+      return;
+    }
+
+    if (active === last || !container.contains(active)) {
+      event.preventDefault();
+      first.focus();
+    }
+  };
+
   return (
     <div
       className={`${OVERLAY_CLASS}${closing ? ' is-closing' : ''}`}
@@ -135,12 +192,15 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
       role='presentation'
     >
       <div
+        ref={dialogRef}
         role='dialog'
         aria-modal='true'
         aria-labelledby='gift-title'
-        className={`${PANEL_CLASS}${closing ? ' is-closing' : ''}`}
+        className={`modal-dialog relative w-full max-w-lg${closing ? ' is-closing' : ''}`}
         onClick={(event) => event.stopPropagation()}
+        onKeyDown={trapFocus}
       >
+        <div className={`${PANEL_CLASS}${closing ? ' is-closing' : ''}`}>
         <button
           ref={closeRef}
           type='button'
@@ -208,50 +268,51 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
               )}
           </>
         )}
-      </div>
+        </div>
 
-      {carousel && carouselCount > 1 && (
-        <>
-          <button
-            type='button'
-            aria-label='Foto anterior'
-            onClick={(event) => {
-              event.stopPropagation();
-              moveCarousel(-1);
-            }}
-            className={`${OUTSIDE_ARROW} left-[calc(50%-19rem)]`}
-          >
-            <svg viewBox='0 0 24 24' fill='none' className='size-5'>
-              <path
-                d='m15 5-7 7 7 7'
-                stroke='currentColor'
-                strokeWidth='2.2'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-              />
-            </svg>
-          </button>
-          <button
-            type='button'
-            aria-label='Foto siguiente'
-            onClick={(event) => {
-              event.stopPropagation();
-              moveCarousel(1);
-            }}
-            className={`${OUTSIDE_ARROW} right-[calc(50%-19rem)]`}
-          >
-            <svg viewBox='0 0 24 24' fill='none' className='size-5'>
-              <path
-                d='m9 5 7 7-7 7'
-                stroke='currentColor'
-                strokeWidth='2.2'
-                strokeLinecap='round'
-                strokeLinejoin='round'
-              />
-            </svg>
-          </button>
-        </>
-      )}
+        {carousel && carouselCount > 1 && (
+          <>
+            <button
+              type='button'
+              aria-label='Foto anterior'
+              onClick={(event) => {
+                event.stopPropagation();
+                moveCarousel(-1);
+              }}
+              className={`${OUTSIDE_ARROW} -left-12`}
+            >
+              <svg viewBox='0 0 24 24' fill='none' className='size-5'>
+                <path
+                  d='m15 5-7 7 7 7'
+                  stroke='currentColor'
+                  strokeWidth='2.2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                />
+              </svg>
+            </button>
+            <button
+              type='button'
+              aria-label='Foto siguiente'
+              onClick={(event) => {
+                event.stopPropagation();
+                moveCarousel(1);
+              }}
+              className={`${OUTSIDE_ARROW} -right-12`}
+            >
+              <svg viewBox='0 0 24 24' fill='none' className='size-5'>
+                <path
+                  d='m9 5 7 7-7 7'
+                  stroke='currentColor'
+                  strokeWidth='2.2'
+                  strokeLinecap='round'
+                  strokeLinejoin='round'
+                />
+              </svg>
+            </button>
+          </>
+        )}
+      </div>
     </div>
   );
 }

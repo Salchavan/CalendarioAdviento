@@ -15,6 +15,11 @@ import { parseSpotifyUrl } from "../logic/spotify.ts";
 function Picture({ gift }: { gift: PictureGift }) {
   return (
     <figure className="space-y-3">
+      {gift.caption && (
+        <figcaption className="text-center text-sm text-ink/90">
+          {gift.caption}
+        </figcaption>
+      )}
       <img
         src={assetUrl(gift.src)}
         alt={gift.alt}
@@ -22,18 +27,13 @@ function Picture({ gift }: { gift: PictureGift }) {
         decoding="async"
         className="max-h-[55svh] w-full rounded-2xl bg-white/60 object-contain"
       />
-      {gift.caption && (
-        <figcaption className="text-center text-sm text-ink/90">
-          {gift.caption}
-        </figcaption>
-      )}
     </figure>
   );
 }
 
 const CAROUSEL_BUTTON =
   "absolute top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-ink/55 text-cream shadow-sm backdrop-blur-sm transition hover:bg-ink/75 focus-visible:outline-2 focus-visible:outline-gold";
-const CAROUSEL_DOT = "size-2.5 rounded-full transition";
+const CAROUSEL_DOT = "flex size-6 items-center justify-center rounded-full transition";
 const SWIPE_THRESHOLD = 40;
 
 type CarouselProps = {
@@ -95,6 +95,11 @@ function Carousel({ gift, index, onIndexChange }: CarouselProps) {
           swipeStart.current = null;
         }}
       >
+        {photo.caption && (
+          <figcaption className="text-center text-sm text-ink/70 mb-4">
+            {photo.caption}
+          </figcaption>
+        )}
         {previousPhoto && (
           <img
             key={`out-${previousIndex}-${previousPhoto.src}`}
@@ -159,14 +164,8 @@ function Carousel({ gift, index, onIndexChange }: CarouselProps) {
         )}
       </div>
 
-      {photo.caption && (
-        <figcaption className="text-center text-sm text-ink/70">
-          {photo.caption}
-        </figcaption>
-      )}
-
       {count > 1 && (
-        <div className="flex justify-center gap-2">
+        <div className="flex justify-center gap-0">
           {gift.photos.map((item, dot) => (
             <button
               key={`${dot}-${item.src}`}
@@ -174,12 +173,16 @@ function Carousel({ gift, index, onIndexChange }: CarouselProps) {
               aria-label={`Ir a la foto ${dot + 1}`}
               aria-current={dot === safeIndex ? "true" : undefined}
               onClick={() => onIndexChange(dot)}
-              className={`${CAROUSEL_DOT} ${
-                dot === safeIndex
-                  ? "w-5 bg-pine"
-                  : "bg-pine/25 hover:bg-pine/50"
-              }`}
-            />
+              className={`${CAROUSEL_DOT} group`}
+            >
+              <span
+                className={`block h-2.5 rounded-full transition-all ${
+                  dot === safeIndex
+                    ? "w-5 bg-pine"
+                    : "w-2.5 bg-pine/25 group-hover:bg-pine/50"
+                }`}
+              />
+            </button>
           ))}
         </div>
       )}
@@ -194,7 +197,7 @@ function Text({ gift }: { gift: TextGift }) {
         <p key={`${index}-${paragraph.slice(0, 24)}`}>{paragraph}</p>
       ))}
       {gift.author && (
-        <p className="text-right text-sm text-ink/60">— {gift.author}</p>
+        <p className="text-right text-sm text-ink/70">— {gift.author}</p>
       )}
     </div>
   );
@@ -203,6 +206,11 @@ function Text({ gift }: { gift: TextGift }) {
 function Video({ gift }: { gift: VideoGift }) {
   return (
     <figure className="space-y-3">
+      {gift.caption && (
+        <figcaption className="text-center text-sm text-ink/70">
+          {gift.caption}
+        </figcaption>
+      )}
       <video
         controls
         playsInline
@@ -212,11 +220,6 @@ function Video({ gift }: { gift: VideoGift }) {
       >
         <source src={assetUrl(gift.src)} />
       </video>
-      {gift.caption && (
-        <figcaption className="text-center text-sm text-ink/70">
-          {gift.caption}
-        </figcaption>
-      )}
     </figure>
   );
 }
@@ -228,7 +231,7 @@ function Poem({ gift }: { gift: PoemGift }) {
         <p key={`${index}-${line}`}>{line}</p>
       ))}
       {gift.author && (
-        <p className="pt-2 text-sm text-ink/60">— {gift.author}</p>
+        <p className="pt-2 text-sm text-ink/70">— {gift.author}</p>
       )}
     </div>
   );
@@ -239,6 +242,9 @@ function Song({ gift }: { gift: SongGift }) {
 
   return (
     <div className="space-y-3">
+      {gift.note && (
+        <p className="text-center text-sm text-ink/70">{gift.note}</p>
+      )}
       {spotify ? (
         <iframe
           title={gift.title}
@@ -257,9 +263,6 @@ function Song({ gift }: { gift: SongGift }) {
         >
           Abrir en Spotify
         </a>
-      )}
-      {gift.note && (
-        <p className="text-center text-sm text-ink/70">{gift.note}</p>
       )}
     </div>
   );

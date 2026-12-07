@@ -67,7 +67,7 @@ export function PoemCipher({ day, lines, onSolved }: PoemCipherProps) {
             aria-valuetext={`Desplazamiento ${value}`}
             className="h-56 w-6 cursor-pointer accent-pine sm:h-64 [direction:rtl] [writing-mode:vertical-lr]"
           />
-          <span className="text-[10px] text-ink/50">0–{MAX_SHIFT}</span>
+          <span className="text-[11px] text-ink/70">0–{MAX_SHIFT}</span>
         </div>
       </div>
 
