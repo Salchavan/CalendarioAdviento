@@ -236,6 +236,10 @@ body {
   animation: gift-modal-in 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
+.radio-hold {
+  animation: radio-hold 800ms linear forwards;
+}
+
 @keyframes overlay-in {
   from {
     opacity: 0;
@@ -296,6 +300,15 @@ body {
   to {
     opacity: 1;
     transform: none;
+  }
+}
+
+@keyframes radio-hold {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
   }
 }
 

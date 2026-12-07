@@ -5,6 +5,7 @@ import { isSpecialDay } from '../logic/calendar.ts';
 import { useCalendarStore } from '../store/calendar-store.ts';
 import { GiftContent } from './gift-content.tsx';
 import { PhotoPuzzle } from './photo-puzzle.tsx';
+import { RadioTuner } from './radio-tuner.tsx';
 
 type GiftModalProps = {
   day: number;
@@ -38,6 +39,11 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
     void import('../logic/confetti.ts').then(({ launchConfetti }) => {
       launchConfetti({ count: 120, duration: 2000 });
     });
+  };
+
+  const handleSongSolved = () => {
+    markSolved(day);
+    setReplaying(false);
   };
 
   useEffect(() => {
@@ -80,6 +86,8 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
 
   const carousel = gift.type === 'carousel' ? gift : null;
   const carouselCount = carousel?.photos.length ?? 0;
+  const showPuzzle = gift.type === 'picture' && (!solved || replaying);
+  const showRadio = gift.type === 'song' && (!solved || replaying);
   const moveCarousel = (step: number) => {
     if (carouselCount < 2) return;
     setCarouselIndex(
@@ -123,12 +131,14 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
           {gift.title}
         </h2>
 
-        {gift.type === 'picture' && (!solved || replaying) ? (
+        {showPuzzle ? (
           <PhotoPuzzle
             src={assetUrl(gift.src)}
             alt={gift.alt}
             onSolved={handlePhotoSolved}
           />
+        ) : showRadio ? (
+          <RadioTuner onSolved={handleSongSolved} />
         ) : (
           <>
             <GiftContent
@@ -137,13 +147,13 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
               onCarouselChange={setCarouselIndex}
             />
 
-            {gift.type === 'picture' && solved && (
+            {(gift.type === 'picture' || gift.type === 'song') && solved && (
               <button
                 type='button'
                 onClick={() => setReplaying(true)}
                 className={REPLAY_CLASS}
               >
-                Armar de nuevo
+                {gift.type === 'song' ? 'Sintonizar de nuevo' : 'Armar de nuevo'}
               </button>
             )}
           </>

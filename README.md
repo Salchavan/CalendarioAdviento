@@ -28,6 +28,8 @@ Los días **24** y **31** son especiales: puertas doradas, secuencia de revelado
 - Confeti en canvas, cargado solo cuando hace falta.
 - Fuegos artificiales en canvas para los días especiales.
 - Modal con foto, vídeo, carrusel, texto, poema o reproductor de Spotify.
+- Minijuego de puzzle en las fotos y de radio en las canciones.
+- Resultado de los minijuegos persistido en `localStorage`.
 - Estado de regalos abiertos persistido en `localStorage`.
 - Animaciones CSS, respeto por `prefers-reduced-motion`.
 - Sin indexación: `noindex` y `robots.txt`.
@@ -68,6 +70,7 @@ src/
     gift-modal.tsx         modal del regalo
     gift-content.tsx       foto, vídeo, carrusel, texto, poema y canción
     photo-puzzle.tsx       puzzle de las fotos
+    radio-tuner.tsx        minijuego de radio para las canciones
     unwrap-overlay.tsx     rasca y gana, secuencia especial
     bell-icon.tsx
     bow-icon.tsx
@@ -177,6 +180,12 @@ una línea vacía: `""`.
 El enlace debe ser completo, del tipo `https://open.spotify.com/track/...`,
 `/album/...`, `/playlist/...` o `/episode/...`. Los enlaces cortos `spotify.link`
 no valen porque necesitan una petición de red para resolverse.
+
+Antes de ver el reproductor, la canción abre un minijuego de radio: hay que girar
+dos ruedas hasta que las dos frecuencias coincidan y mantenerlas así 0,8 segundos.
+Se controla arrastrando el ratón o el dedo y con las flechas del teclado. Al
+resolverlo se guarda el día y, al volver a abrirlo, aparece el reproductor con el
+botón **Sintonizar de nuevo**.
 
 **Carrusel de fotos** (`"type": "carousel"`)
 
@@ -364,13 +373,19 @@ cabeceras HTTP, así que la desindexación depende de la meta `robots` y de
 - Fanfarria sintetizada, confeti reforzado y fuegos artificiales.
 - La secuencia se lanza después del rasca y gana.
 
-### Fase 6 — Contenido real ⏳
+### Fase 6 — Minijuegos ✅
+
+- Puzzle de las fotos con rejilla según la proporción y piezas intercambiables.
+- Radio de dos ruedas para las canciones, con ruido sintetizado y retención de 0,8 s.
+- Resultado resuelto persistido y opción de repetir.
+
+### Fase 7 — Contenido real ⏳
 
 - Sustituir los 31 regalos de ejemplo por fotos, vídeos, poemas y canciones.
 - Añadir `public/og.png`.
 - Revisar textos, títulos y créditos.
 
-### Fase 7 — Verificación y publicación ⏳
+### Fase 8 — Verificación y publicación ⏳
 
 - Probar en móvil y escritorio, incluido el rasca y gana táctil.
 - Comprobar carga lenta, peso de medios y reproducción de vídeo.
