@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import type { CSSProperties } from 'react';
-import { gridForAspect, shuffledPieces } from '../logic/puzzle.ts';
-import { HintTooltip } from './hint-tooltip.tsx';
+import { useEffect, useMemo, useRef, useState } from "react";
+import type { CSSProperties } from "react";
+import { gridForAspect, shuffledPieces } from "../logic/puzzle.ts";
+import { playApplause } from "../logic/sound.ts";
+import { HintTooltip } from "./hint-tooltip.tsx";
 
 type PhotoPuzzleProps = {
   src: string;
@@ -9,17 +10,16 @@ type PhotoPuzzleProps = {
   onSolved: () => void;
 };
 
-const INSTRUCTION_CLASS = 'mb-3 text-center text-sm text-ink/70';
-const BOARD_WRAPPER_CLASS = 'flex w-full justify-center';
+const BOARD_WRAPPER_CLASS = "flex w-full justify-center";
 const BOARD_CLASS =
-  'relative grid touch-none gap-0.5 overflow-hidden rounded-2xl bg-white/60 shadow-inner select-none';
+  "relative touch-none overflow-hidden rounded-2xl bg-white/60 shadow-inner select-none";
 const PIECE_BASE =
-  'relative bg-no-repeat transition duration-150 ease-out focus-visible:z-10 focus-visible:outline-4 focus-visible:outline-gold focus-visible:outline-offset-[-4px]';
-const PIECE_IDLE = 'cursor-pointer hover:brightness-110';
+  "absolute bg-no-repeat transition-[left,top,scale,filter] duration-300 ease-out focus-visible:z-10 focus-visible:outline-4 focus-visible:outline-gold focus-visible:outline-offset-[-4px]";
+const PIECE_IDLE = "cursor-pointer hover:brightness-110";
 const PIECE_SELECTED =
-  'z-10 scale-95 cursor-pointer outline outline-4 outline-gold outline-offset-[-4px] brightness-110';
+  "z-10 scale-95 cursor-pointer outline outline-4 outline-gold outline-offset-[-4px] brightness-110";
 const STATUS_CLASS =
-  'flex h-48 w-full items-center justify-center rounded-2xl bg-white/60 p-5 text-center text-sm text-ink/70';
+  "flex h-48 w-full items-center justify-center rounded-2xl bg-white/60 p-5 text-center text-sm text-ink/70";
 
 export function PhotoPuzzle({ src, alt, onSolved }: PhotoPuzzleProps) {
   const [aspect, setAspect] = useState<number | null>(null);
@@ -80,11 +80,11 @@ export function PhotoPuzzle({ src, alt, onSolved }: PhotoPuzzleProps) {
 
     const observer = new ResizeObserver(update);
     observer.observe(node);
-    window.addEventListener('resize', update);
+    window.addEventListener("resize", update);
 
     return () => {
       observer.disconnect();
-      window.removeEventListener('resize', update);
+      window.removeEventListener("resize", update);
     };
   }, [aspect]);
 
@@ -119,45 +119,47 @@ export function PhotoPuzzle({ src, alt, onSolved }: PhotoPuzzleProps) {
 
     if (next.every((piece, index) => piece === index)) {
       solvedRef.current = true;
+      playApplause();
       onSolvedRef.current();
     }
   };
 
   return (
     <div>
-      <p className={INSTRUCTION_CLASS}>
-        Toca dos piezas para intercambiarlas.
-      </p>
-
       <div ref={boardRef} className={BOARD_WRAPPER_CLASS}>
         <div
-          role='group'
+          role="group"
           aria-label={`Puzzle de la foto: ${alt}`}
           className={BOARD_CLASS}
           style={
             {
-              width: hasSize ? size.width : '100%',
+              width: hasSize ? size.width : "100%",
               height: hasSize ? size.height : undefined,
               aspectRatio: hasSize ? undefined : aspect,
-              gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
-              gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`,
             } as CSSProperties
           }
         >
-          {order.map((piece, slot) => {
+          {Array.from({ length: order.length }, (_, piece) => {
+            const slot = order.indexOf(piece);
+            const slotRow = Math.floor(slot / cols);
+            const slotCol = slot % cols;
             const sourceRow = Math.floor(piece / cols);
             const sourceCol = piece % cols;
             const isSelected = selected === slot;
 
             return (
               <button
-                key={slot}
-                type='button'
+                key={piece}
+                type="button"
                 aria-label={`Pieza ${slot + 1}`}
                 aria-pressed={isSelected}
                 onClick={() => handlePiece(slot)}
                 className={`${PIECE_BASE} ${isSelected ? PIECE_SELECTED : PIECE_IDLE}`}
                 style={{
+                  left: `calc(${(slotCol * 100) / cols}% + 1px)`,
+                  top: `calc(${(slotRow * 100) / rows}% + 1px)`,
+                  width: `calc(${100 / cols}% - 2px)`,
+                  height: `calc(${100 / rows}% - 2px)`,
                   backgroundImage: `url("${src}")`,
                   backgroundSize: `${cols * 100}% ${rows * 100}%`,
                   backgroundPosition: `${(sourceCol / (cols - 1)) * 100}% ${(sourceRow / (rows - 1)) * 100}%`,

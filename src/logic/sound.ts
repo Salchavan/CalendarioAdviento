@@ -139,3 +139,59 @@ export function stopRadioStatic(): void {
   radioGain?.disconnect();
   radioGain = null;
 }
+
+let applauseContext: AudioContext | null = null;
+let applauseBuffer: AudioBuffer | null = null;
+
+/** Synthesized round of applause for a finished minigame. */
+export function playApplause(): void {
+  if (typeof window === 'undefined') return;
+
+  applauseContext ??= new AudioContext();
+  const audio = applauseContext;
+  if (audio.state === 'suspended') void audio.resume();
+  if (!applauseBuffer) {
+    const duration = 1.9;
+    const buffer = audio.createBuffer(
+      1,
+      Math.floor(audio.sampleRate * duration),
+      audio.sampleRate,
+    );
+    const data = buffer.getChannelData(0);
+
+    for (let clap = 0; clap < 90; clap += 1) {
+      const start = Math.floor(
+        Math.random() * audio.sampleRate * duration * 0.8,
+      );
+      const length = Math.floor(
+        audio.sampleRate * (0.015 + Math.random() * 0.045),
+      );
+      const peak = 0.18 + Math.random() * 0.32;
+
+      for (let index = 0; index < length; index += 1) {
+        const fade = Math.pow(1 - index / length, 2);
+        data[start + index] =
+          (data[start + index] ?? 0) +
+          (Math.random() * 2 - 1) * fade * peak;
+      }
+    }
+
+    applauseBuffer = buffer;
+  }
+
+  const source = audio.createBufferSource();
+  source.buffer = applauseBuffer;
+
+  const filter = audio.createBiquadFilter();
+  filter.type = 'bandpass';
+  filter.frequency.value = 1900;
+  filter.Q.value = 0.6;
+
+  const gain = audio.createGain();
+  gain.gain.value = 0.85;
+
+  source.connect(filter);
+  filter.connect(gain);
+  gain.connect(audio.destination);
+  source.start();
+}

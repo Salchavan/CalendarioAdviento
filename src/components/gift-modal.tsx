@@ -1,8 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { findGift } from '../data/gifts.ts';
 import { assetUrl } from '../logic/assets.ts';
 import { isSpecialDay } from '../logic/calendar.ts';
-import { playConfettiSound } from '../logic/sound.ts';
 import { useCalendarStore } from '../store/calendar-store.ts';
 import { GiftContent } from './gift-content.tsx';
 import { PhotoPuzzle } from './photo-puzzle.tsx';
@@ -24,15 +23,37 @@ const REPLAY_CLASS =
   'mt-4 w-full rounded-full border border-pine/20 bg-white/70 px-4 py-2 text-sm font-semibold text-pine transition hover:bg-white';
 const OUTSIDE_ARROW =
   'absolute top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-pine shadow-lg transition hover:bg-white focus-visible:outline-2 focus-visible:outline-gold sm:flex';
+const CLOSE_MS = 180;
 
 export function GiftModal({ day, onClose }: GiftModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
+  const closeTimer = useRef<number | null>(null);
+  const [closing, setClosing] = useState(false);
   const [replaying, setReplaying] = useState(false);
   const [carouselIndex, setCarouselIndex] = useState(0);
   const gift = findGift(day);
   const solvedDays = useCalendarStore((state) => state.solvedDays);
   const markSolved = useCalendarStore((state) => state.markSolved);
   const solved = solvedDays.includes(day);
+
+  const requestClose = useCallback(() => {
+    if (closing) return;
+
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      onClose();
+      return;
+    }
+
+    setClosing(true);
+    closeTimer.current = window.setTimeout(onClose, CLOSE_MS);
+  }, [closing, onClose]);
+
+  useEffect(
+    () => () => {
+      if (closeTimer.current !== null) window.clearTimeout(closeTimer.current);
+    },
+    [],
+  );
 
   const handlePhotoSolved = () => {
     markSolved(day);
@@ -51,7 +72,6 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
   const handlePoemSolved = () => {
     markSolved(day);
     setReplaying(false);
-    playConfettiSound();
 
     void import('../logic/confetti.ts').then(({ launchConfetti }) => {
       launchConfetti({ count: 120, duration: 2000 });
@@ -60,7 +80,7 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose();
+      if (event.key === 'Escape') requestClose();
     };
 
     const previousOverflow = document.body.style.overflow;
@@ -72,7 +92,7 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
       document.body.style.overflow = previousOverflow;
       document.removeEventListener('keydown', onKeyDown);
     };
-  }, [onClose]);
+  }, [requestClose]);
 
   useEffect(() => {
     let cancelled = false;
@@ -109,19 +129,23 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
   };
 
   return (
-    <div className={OVERLAY_CLASS} onClick={onClose} role='presentation'>
+    <div
+      className={`${OVERLAY_CLASS}${closing ? ' is-closing' : ''}`}
+      onClick={requestClose}
+      role='presentation'
+    >
       <div
         role='dialog'
         aria-modal='true'
         aria-labelledby='gift-title'
-        className={PANEL_CLASS}
+        className={`${PANEL_CLASS}${closing ? ' is-closing' : ''}`}
         onClick={(event) => event.stopPropagation()}
       >
         <button
           ref={closeRef}
           type='button'
           aria-label='Cerrar regalo'
-          onClick={onClose}
+          onClick={requestClose}
           className={CLOSE_CLASS}
         >
           <svg viewBox='0 0 24 24' fill='none' className='size-4'>

@@ -1,10 +1,15 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 import type {
   KeyboardEvent as ReactKeyboardEvent,
   PointerEvent as ReactPointerEvent,
-} from 'react';
-import { playConfettiSound, setRadioStaticLevel, startRadioStatic, stopRadioStatic } from '../logic/sound.ts';
-import { HintTooltip } from './hint-tooltip.tsx';
+} from "react";
+import {
+  playApplause,
+  setRadioStaticLevel,
+  startRadioStatic,
+  stopRadioStatic,
+} from "../logic/sound.ts";
+import { HintTooltip } from "./hint-tooltip.tsx";
 
 const MIN_FREQUENCY = 88;
 const MAX_FREQUENCY = 108;
@@ -42,7 +47,13 @@ type KnobProps = {
   onInteract: () => void;
 };
 
-function Knob({ label, value, disabled, onValueChange, onInteract }: KnobProps) {
+function Knob({
+  label,
+  value,
+  disabled,
+  onValueChange,
+  onInteract,
+}: KnobProps) {
   const drag = useRef<{ startX: number; startValue: number } | null>(null);
   const angle = -135 + (value / MAX_STEP) * ROTATION_RANGE;
 
@@ -51,13 +62,13 @@ function Knob({ label, value, disabled, onValueChange, onInteract }: KnobProps) 
 
     let next: number | null = null;
 
-    if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') {
+    if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
       next = value - 1;
-    } else if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+    } else if (event.key === "ArrowRight" || event.key === "ArrowUp") {
       next = value + 1;
-    } else if (event.key === 'Home') {
+    } else if (event.key === "Home") {
       next = 0;
-    } else if (event.key === 'End') {
+    } else if (event.key === "End") {
       next = MAX_STEP;
     }
 
@@ -90,9 +101,9 @@ function Knob({ label, value, disabled, onValueChange, onInteract }: KnobProps) 
   const current = Number(frequency(value));
 
   return (
-    <div className='flex shrink-0 flex-col items-center gap-2'>
+    <div className="flex shrink-0 flex-col items-center gap-2">
       <div
-        role='slider'
+        role="slider"
         tabIndex={disabled ? -1 : 0}
         aria-label={`Rueda ${label}`}
         aria-valuemin={MIN_FREQUENCY}
@@ -106,18 +117,18 @@ function Knob({ label, value, disabled, onValueChange, onInteract }: KnobProps) 
         onPointerCancel={handlePointerEnd}
         onKeyDown={handleKeyDown}
         className={`relative size-16 touch-none rounded-full bg-ink/55 p-1 shadow-[inset_0_2px_10px_rgb(0_0_0/0.55)] outline-none select-none focus-visible:ring-2 focus-visible:ring-gold max-[359px]:size-14 sm:size-20 ${
-          disabled ? 'opacity-80' : 'cursor-grab active:cursor-grabbing'
+          disabled ? "opacity-80" : "cursor-grab active:cursor-grabbing"
         }`}
       >
         <div
-          className='relative size-full rounded-full bg-gradient-to-br from-[#fff8ef] to-[#c9b891] shadow-md transition-transform duration-75'
+          className="relative size-full rounded-full bg-gradient-to-br from-[#fff8ef] to-[#c9b891] shadow-md transition-transform duration-75"
           style={{ transform: `rotate(${angle}deg)` }}
         >
-          <span className='absolute top-1 left-1/2 h-3.5 w-1 -translate-x-1/2 rounded-full bg-pine sm:h-4' />
-          <span className='absolute inset-2 rounded-full border border-pine/15' />
+          <span className="absolute top-1 left-1/2 h-3.5 w-1 -translate-x-1/2 rounded-full bg-pine sm:h-4" />
+          <span className="absolute inset-2 rounded-full border border-pine/15" />
         </div>
       </div>
-      <span className='text-[11px] font-semibold tracking-[0.25em] text-gold'>
+      <span className="text-[11px] font-semibold tracking-[0.25em] text-gold">
         {label}
       </span>
     </div>
@@ -129,7 +140,7 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
   const [left, setLeft] = useState(start.left);
   const [right, setRight] = useState(start.right);
   const [started, setStarted] = useState(false);
-  const [phase, setPhase] = useState<'tuning' | 'solved'>('tuning');
+  const [phase, setPhase] = useState<"tuning" | "solved">("tuning");
   const onSolvedRef = useRef(onSolved);
 
   useEffect(() => {
@@ -137,20 +148,20 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
   }, [onSolved]);
 
   useEffect(() => {
-    if (!started || phase === 'solved') return;
+    if (!started || phase === "solved") return;
 
     setRadioStaticLevel(Math.min(1, Math.abs(left - right) / 30));
   }, [started, left, right, phase]);
 
   useEffect(() => {
-    if (left !== right || phase === 'solved') return;
+    if (left !== right || phase === "solved") return;
 
     const hold = window.setTimeout(() => {
-      setPhase('solved');
+      setPhase("solved");
       stopRadioStatic();
-      playConfettiSound();
+      playApplause();
 
-      void import('../logic/confetti.ts').then(({ launchConfetti }) => {
+      void import("../logic/confetti.ts").then(({ launchConfetti }) => {
         launchConfetti({ count: 120, duration: 2000 });
       });
     }, HOLD_MS);
@@ -159,7 +170,7 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
   }, [left, right, phase]);
 
   useEffect(() => {
-    if (phase !== 'solved') return;
+    if (phase !== "solved") return;
 
     const timer = window.setTimeout(
       () => onSolvedRef.current(),
@@ -172,7 +183,7 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
   useEffect(() => stopRadioStatic, []);
 
   const matched = left === right;
-  const solved = phase === 'solved';
+  const solved = phase === "solved";
 
   const interact = () => {
     if (started) return;
@@ -182,11 +193,11 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
   };
 
   return (
-    <div className='space-y-3'>
-      <div className='rounded-3xl bg-gradient-to-b from-pine to-[#083b34] p-3 shadow-xl max-[359px]:p-2 sm:p-4'>
-        <div className='flex items-center gap-2 sm:gap-3'>
+    <div className="space-y-3">
+      <div className="rounded-3xl bg-gradient-to-b from-pine to-[#083b34] p-3 shadow-xl max-[359px]:p-2 sm:p-4">
+        <div className="flex items-center gap-2 sm:gap-3">
           <Knob
-            label='A'
+            label="A"
             value={left}
             disabled={solved}
             onValueChange={setLeft}
@@ -196,41 +207,41 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
           <div
             className={`flex min-w-0 flex-1 flex-col items-center justify-center rounded-xl border px-2 py-3 transition-colors sm:px-3 ${
               matched
-                ? 'border-gold/70 bg-ink/80 shadow-[0_0_18px_rgb(212_160_23/0.35)]'
-                : 'border-cream/10 bg-ink/70'
+                ? "border-gold/70 bg-ink/80 shadow-[0_0_18px_rgb(212_160_23/0.35)]"
+                : "border-cream/10 bg-ink/70"
             }`}
           >
-            <p className='text-[9px] tracking-[0.35em] text-cream/50 uppercase'>
+            <p className="text-[9px] tracking-[0.35em] text-cream/50 uppercase">
               FM
             </p>
-            <p className='mt-1 flex items-baseline justify-center gap-0.5 font-mono text-xs text-cream tabular-nums sm:gap-1 sm:text-lg'>
+            <p className="mt-1 flex items-baseline justify-center gap-0.5 font-mono text-xs text-cream tabular-nums sm:gap-1 sm:text-lg">
               <span>{frequency(left)}</span>
-              <span className='text-gold/70'>·</span>
+              <span className="text-gold/70">·</span>
               <span>{frequency(right)}</span>
             </p>
-            <div className='mt-2 h-1 w-full overflow-hidden rounded-full bg-cream/15'>
+            <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-cream/15">
               {solved ? (
-                <span className='block h-full w-full bg-gold' />
+                <span className="block h-full w-full bg-gold" />
               ) : matched ? (
-                <span className='radio-hold block h-full w-full origin-left bg-gold' />
+                <span className="radio-hold block h-full w-full origin-left bg-gold" />
               ) : null}
             </div>
             <p
-              aria-live='polite'
+              aria-live="polite"
               className={`mt-2 text-[10px] tracking-wide ${
-                solved ? 'text-gold' : 'text-cream/60'
+                solved ? "text-gold" : "text-cream/60"
               }`}
             >
               {solved
-                ? 'Sintonizada'
+                ? "Sintonizada"
                 : matched
-                  ? 'Mantén la señal'
-                  : 'Buscando señal'}
+                  ? "Mantén la señal"
+                  : "Buscando señal"}
             </p>
           </div>
 
           <Knob
-            label='B'
+            label="B"
             value={right}
             disabled={solved}
             onValueChange={setRight}
@@ -238,10 +249,6 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
           />
         </div>
       </div>
-
-      <p className='text-center text-sm text-ink/70'>
-        Gira las ruedas hasta que las dos frecuencias coincidan.
-      </p>
 
       <HintTooltip>
         Las dos ruedas deben marcar el mismo número. Mantenlo 0,8 segundos sin
