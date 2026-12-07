@@ -15,7 +15,7 @@ export type PictureGift = GiftBase & {
 export type VideoGift = GiftBase & {
   type: 'video'
   src: string
-  poster: string
+  poster?: string
   caption?: string
 }
 

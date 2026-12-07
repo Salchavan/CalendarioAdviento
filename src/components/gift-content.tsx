@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useRef } from 'react';
+import type { PointerEvent as ReactPointerEvent } from 'react';
 import type {
   CarouselGift,
   Gift,
@@ -33,24 +34,57 @@ function Picture({ gift }: { gift: PictureGift }) {
 const CAROUSEL_BUTTON =
   'absolute top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-ink/55 text-cream shadow-sm backdrop-blur-sm transition hover:bg-ink/75 focus-visible:outline-2 focus-visible:outline-gold';
 const CAROUSEL_DOT = 'size-2.5 rounded-full transition';
+const SWIPE_THRESHOLD = 40;
 
-function Carousel({ gift }: { gift: CarouselGift }) {
-  const [index, setIndex] = useState(0);
+type CarouselProps = {
+  gift: CarouselGift;
+  index: number;
+  onIndexChange: (index: number) => void;
+};
+
+function Carousel({ gift, index, onIndexChange }: CarouselProps) {
   const count = gift.photos.length;
-  const photo = gift.photos[index];
+  const safeIndex = Math.min(index, count - 1);
+  const photo = gift.photos[safeIndex];
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
 
   if (!photo) return null;
 
-  const move = (step: number) => setIndex((index + step + count) % count);
+  const move = (step: number) =>
+    onIndexChange((safeIndex + step + count) % count);
+
+  const handlePointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    if (!start) return;
+
+    const dx = event.clientX - start.x;
+    const dy = event.clientY - start.y;
+
+    if (Math.abs(dx) > SWIPE_THRESHOLD && Math.abs(dx) > Math.abs(dy)) {
+      move(dx < 0 ? 1 : -1);
+    }
+  };
 
   return (
     <figure className='space-y-3'>
-      <div className='relative'>
+      <div
+        className='relative touch-pan-y select-none'
+        onPointerDown={(event) => {
+          swipeStart.current = { x: event.clientX, y: event.clientY };
+          event.currentTarget.setPointerCapture(event.pointerId);
+        }}
+        onPointerUp={handlePointerUp}
+        onPointerCancel={() => {
+          swipeStart.current = null;
+        }}
+      >
         <img
           src={assetUrl(photo.src)}
           alt={photo.alt}
           loading='eager'
           decoding='async'
+          draggable={false}
           className='max-h-[55svh] w-full rounded-2xl bg-white/60 object-contain'
         />
 
@@ -60,7 +94,7 @@ function Carousel({ gift }: { gift: CarouselGift }) {
               type='button'
               aria-label='Foto anterior'
               onClick={() => move(-1)}
-              className={`${CAROUSEL_BUTTON} left-2`}
+              className={`${CAROUSEL_BUTTON} left-2 sm:hidden`}
             >
               <svg viewBox='0 0 24 24' fill='none' className='size-4'>
                 <path
@@ -76,7 +110,7 @@ function Carousel({ gift }: { gift: CarouselGift }) {
               type='button'
               aria-label='Foto siguiente'
               onClick={() => move(1)}
-              className={`${CAROUSEL_BUTTON} right-2`}
+              className={`${CAROUSEL_BUTTON} right-2 sm:hidden`}
             >
               <svg viewBox='0 0 24 24' fill='none' className='size-4'>
                 <path
@@ -89,7 +123,7 @@ function Carousel({ gift }: { gift: CarouselGift }) {
               </svg>
             </button>
             <p className='absolute top-3 right-3 rounded-full bg-ink/55 px-2 py-0.5 text-xs text-cream'>
-              {index + 1} / {count}
+              {safeIndex + 1} / {count}
             </p>
           </>
         )}
@@ -108,10 +142,10 @@ function Carousel({ gift }: { gift: CarouselGift }) {
               key={`${dot}-${item.src}`}
               type='button'
               aria-label={`Ir a la foto ${dot + 1}`}
-              aria-current={dot === index ? 'true' : undefined}
-              onClick={() => setIndex(dot)}
+              aria-current={dot === safeIndex ? 'true' : undefined}
+              onClick={() => onIndexChange(dot)}
               className={`${CAROUSEL_DOT} ${
-                dot === index ? 'w-5 bg-pine' : 'bg-pine/25 hover:bg-pine/50'
+                dot === safeIndex ? 'w-5 bg-pine' : 'bg-pine/25 hover:bg-pine/50'
               }`}
             />
           ))}
@@ -141,7 +175,7 @@ function Video({ gift }: { gift: VideoGift }) {
         controls
         playsInline
         preload='metadata'
-        poster={assetUrl(gift.poster)}
+        poster={gift.poster ? assetUrl(gift.poster) : undefined}
         className='w-full rounded-2xl bg-black/80'
       >
         <source src={assetUrl(gift.src)} />
@@ -199,7 +233,15 @@ function Song({ gift }: { gift: SongGift }) {
   );
 }
 
-export function GiftContent({ gift }: { gift: Gift }) {
+export function GiftContent({
+  gift,
+  carouselIndex = 0,
+  onCarouselChange,
+}: {
+  gift: Gift;
+  carouselIndex?: number;
+  onCarouselChange?: (index: number) => void;
+}) {
   switch (gift.type) {
     case 'picture':
       return <Picture gift={gift} />;
@@ -210,7 +252,13 @@ export function GiftContent({ gift }: { gift: Gift }) {
     case 'song':
       return <Song gift={gift} />;
     case 'carousel':
-      return <Carousel gift={gift} />;
+      return (
+        <Carousel
+          gift={gift}
+          index={carouselIndex}
+          onIndexChange={onCarouselChange ?? (() => {})}
+        />
+      );
     case 'text':
       return <Text gift={gift} />;
   }

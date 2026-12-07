@@ -35,7 +35,6 @@ describe('GIFTS', () => {
 
       if (gift.type === 'video') {
         assert.ok(gift.src.length > 0, `day ${gift.day} needs a video`);
-        assert.ok(gift.poster.length > 0, `day ${gift.day} needs a poster`);
       }
 
       if (gift.type === 'poem') {

@@ -17,7 +17,7 @@ abrir el día actual y los anteriores. Los regalos ya abiertos quedan marcados y
 pueden volver a visitar.
 
 Los días **24** y **31** son especiales: puertas doradas, secuencia de revelado de
-3 segundos, fanfarria y más confeti.
+3 segundos, fanfarria, más confeti y fuegos artificiales.
 
 ## Características
 
@@ -26,6 +26,7 @@ Los días **24** y **31** son especiales: puertas doradas, secuencia de revelado
 - Rasca y gana para desenvolver: hay que pulsar y arrastrar, no basta un clic.
 - Sonidos locales de envoltorio y confeti, más una fanfarria sintetizada.
 - Confeti en canvas, cargado solo cuando hace falta.
+- Fuegos artificiales en canvas para los días especiales.
 - Modal con foto, vídeo, carrusel, texto, poema o reproductor de Spotify.
 - Estado de regalos abiertos persistido en `localStorage`.
 - Animaciones CSS, respeto por `prefers-reduced-motion`.
@@ -81,6 +82,7 @@ src/
     spotify.ts             validación de enlaces de Spotify
     assets.ts              rutas respetando la base de Vite
     confetti.ts            confeti en canvas
+    fireworks.ts           fuegos artificiales en canvas
     sound.ts               sonidos de envoltorio, confeti y fanfarria
   store/
     calendar-store.ts      regalos abiertos y resueltos, persistidos
@@ -138,7 +140,9 @@ El archivo tiene un único objeto con una lista `gifts`, y dentro un objeto por 
 }
 ```
 
-`poster` es la imagen que se ve antes de dar al play. Es obligatoria.
+`poster` es opcional: la imagen que se ve antes de dar al play. Si falta, el vídeo
+se muestra negro hasta que carga. El póster no debe llevar texto; el de ejemplo es
+un patrón de corazones.
 
 **Poema** (`"type": "poem"`)
 
@@ -195,9 +199,10 @@ no valen porque necesitan una petición de red para resolverse.
 }
 ```
 
-Cada foto lleva su `src` y su `alt`; `caption` es opcional. El carrusel muestra
-flechas, contador y puntos, y se maneja con ratón, dedo o teclado. Las fotos del
-carrusel no pasan por el puzzle; se ven directamente.
+Cada foto lleva su `src` y su `alt`; `caption` es opcional. El carrusel se cambia
+con flechas, deslizando la foto o con los puntos, y el pie cambia con cada foto. En
+escritorio las flechas quedan fuera del modal; en móvil, sobre los bordes de la
+foto. Las fotos del carrusel no pasan por el puzzle; se ven directamente.
 
 **Texto** (`"type": "text"`)
 
@@ -356,7 +361,7 @@ cabeceras HTTP, así que la desindexación depende de la meta `robots` y de
 ### Fase 5 — Días especiales ✅
 
 - Secuencia dorada obligatoria de 3 segundos para los días 24 y 31.
-- Fanfarria sintetizada y confeti reforzado.
+- Fanfarria sintetizada, confeti reforzado y fuegos artificiales.
 - La secuencia se lanza después del rasca y gana.
 
 ### Fase 6 — Contenido real ⏳

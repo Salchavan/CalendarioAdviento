@@ -19,10 +19,13 @@ const CLOSE_CLASS =
   'absolute top-3 right-3 flex size-9 items-center justify-center rounded-full bg-white/80 text-ink shadow-sm transition hover:bg-white';
 const REPLAY_CLASS =
   'mt-4 w-full rounded-full border border-pine/20 bg-white/70 px-4 py-2 text-sm font-semibold text-pine transition hover:bg-white';
+const OUTSIDE_ARROW =
+  'absolute top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-cream text-pine shadow-lg transition hover:bg-white focus-visible:outline-2 focus-visible:outline-gold sm:flex';
 
 export function GiftModal({ day, onClose }: GiftModalProps) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const [replaying, setReplaying] = useState(false);
+  const [carouselIndex, setCarouselIndex] = useState(0);
   const gift = findGift(day);
   const solvedDays = useCalendarStore((state) => state.solvedDays);
   const markSolved = useCalendarStore((state) => state.markSolved);
@@ -75,6 +78,15 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
 
   if (!gift) return null;
 
+  const carousel = gift.type === 'carousel' ? gift : null;
+  const carouselCount = carousel?.photos.length ?? 0;
+  const moveCarousel = (step: number) => {
+    if (carouselCount < 2) return;
+    setCarouselIndex(
+      (current) => (current + step + carouselCount) % carouselCount,
+    );
+  };
+
   return (
     <div className={OVERLAY_CLASS} onClick={onClose} role='presentation'>
       <div
@@ -119,7 +131,11 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
           />
         ) : (
           <>
-            <GiftContent gift={gift} />
+            <GiftContent
+              gift={gift}
+              carouselIndex={carouselIndex}
+              onCarouselChange={setCarouselIndex}
+            />
 
             {gift.type === 'picture' && solved && (
               <button
@@ -133,6 +149,49 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
           </>
         )}
       </div>
+
+      {carousel && carouselCount > 1 && (
+        <>
+          <button
+            type='button'
+            aria-label='Foto anterior'
+            onClick={(event) => {
+              event.stopPropagation();
+              moveCarousel(-1);
+            }}
+            className={`${OUTSIDE_ARROW} left-[calc(50%-19rem)]`}
+          >
+            <svg viewBox='0 0 24 24' fill='none' className='size-5'>
+              <path
+                d='m15 5-7 7 7 7'
+                stroke='currentColor'
+                strokeWidth='2.2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            </svg>
+          </button>
+          <button
+            type='button'
+            aria-label='Foto siguiente'
+            onClick={(event) => {
+              event.stopPropagation();
+              moveCarousel(1);
+            }}
+            className={`${OUTSIDE_ARROW} right-[calc(50%-19rem)]`}
+          >
+            <svg viewBox='0 0 24 24' fill='none' className='size-5'>
+              <path
+                d='m9 5 7 7-7 7'
+                stroke='currentColor'
+                strokeWidth='2.2'
+                strokeLinecap='round'
+                strokeLinejoin='round'
+              />
+            </svg>
+          </button>
+        </>
+      )}
     </div>
   );
 }

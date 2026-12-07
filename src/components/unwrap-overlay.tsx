@@ -42,6 +42,8 @@ export function UnwrapOverlay({
   const alive = useRef(true);
   const revealTimer = useRef<number | null>(null);
   const stopConfetti = useRef<(() => void) | null>(null);
+  const stopFireworks = useRef<(() => void) | null>(null);
+  const overlayRef = useRef<HTMLDivElement>(null);
   const doneRef = useRef(onDone);
 
   useEffect(() => {
@@ -58,6 +60,7 @@ export function UnwrapOverlay({
         window.clearTimeout(revealTimer.current);
       }
       stopConfetti.current?.();
+      stopFireworks.current?.();
     };
   }, []);
 
@@ -84,6 +87,14 @@ export function UnwrapOverlay({
       stopConfetti.current = launchConfetti({
         count: 340,
         duration: SPECIAL_REVEAL_MS + 400,
+      });
+    });
+
+    void import('../logic/fireworks.ts').then(({ launchFireworks }) => {
+      if (!alive.current) return;
+      stopFireworks.current = launchFireworks({
+        duration: SPECIAL_REVEAL_MS + 400,
+        parent: overlayRef.current,
       });
     });
 
@@ -128,7 +139,7 @@ export function UnwrapOverlay({
   };
 
   return (
-    <div className={OVERLAY_CLASS} aria-hidden="true">
+    <div ref={overlayRef} className={OVERLAY_CLASS} aria-hidden="true">
       {revealing && (
         <>
           <span className="special-glow" />
