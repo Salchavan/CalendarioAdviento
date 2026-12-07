@@ -4,6 +4,7 @@ import type {
   PointerEvent as ReactPointerEvent,
 } from 'react';
 import { playConfettiSound, setRadioStaticLevel, startRadioStatic, stopRadioStatic } from '../logic/sound.ts';
+import { HintTooltip } from './hint-tooltip.tsx';
 
 const MIN_FREQUENCY = 88;
 const MAX_FREQUENCY = 108;
@@ -241,6 +242,11 @@ export function RadioTuner({ onSolved }: { onSolved: () => void }) {
       <p className='text-center text-sm text-ink/70'>
         Gira las ruedas hasta que las dos frecuencias coincidan.
       </p>
+
+      <HintTooltip>
+        Las dos ruedas deben marcar el mismo número. Mantenlo 0,8 segundos sin
+        moverlas.
+      </HintTooltip>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { MAX_SHIFT, encryptPoem, poemShift, shiftText } from '../logic/caesar.ts';
+import { HintTooltip } from './hint-tooltip.tsx';
 
 type PoemCipherProps = {
   day: number;
@@ -64,6 +65,11 @@ export function PoemCipher({ day, lines, onSolved }: PoemCipherProps) {
           <span className='text-[10px] text-ink/50'>0–{MAX_SHIFT}</span>
         </div>
       </div>
+
+      <HintTooltip>
+        Sube el número poco a poco: las letras van cambiando hasta formar palabras
+        con sentido. Mantenlo 0,8 segundos cuando lo encuentres.
+      </HintTooltip>
     </div>
   );
 }

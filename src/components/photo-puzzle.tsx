@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { gridForAspect, shuffledPieces } from '../logic/puzzle.ts';
+import { HintTooltip } from './hint-tooltip.tsx';
 
 type PhotoPuzzleProps = {
   src: string;
@@ -166,6 +167,10 @@ export function PhotoPuzzle({ src, alt, onSolved }: PhotoPuzzleProps) {
           })}
         </div>
       </div>
+
+      <HintTooltip>
+        Toca una pieza y luego otra para cambiarlas. Empieza por las esquinas.
+      </HintTooltip>
     </div>
   );
 }

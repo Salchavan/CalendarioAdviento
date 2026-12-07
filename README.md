@@ -386,6 +386,7 @@ cabeceras HTTP, así que la desindexación depende de la meta `robots` y de
 - Puzzle de las fotos con rejilla según la proporción y piezas intercambiables.
 - Radio de dos ruedas para las canciones, con ruido sintetizado y retención de 0,8 s.
 - Cifrado César para los poemas, con barra vertical y retención de 0,8 s.
+- Pista emergente a los 10 s en cada minijuego.
 - Resultado resuelto persistido y opción de repetir.
 
 ### Fase 7 — Contenido real ⏳

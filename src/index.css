@@ -240,6 +240,10 @@ body {
   animation: radio-hold 800ms linear forwards;
 }
 
+.hint-tooltip {
+  animation: hint-in 240ms ease-out;
+}
+
 @keyframes overlay-in {
   from {
     opacity: 0;
@@ -309,6 +313,17 @@ body {
   }
   to {
     transform: scaleX(1);
+  }
+}
+
+@keyframes hint-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
 
