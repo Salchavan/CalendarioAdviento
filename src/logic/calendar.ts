@@ -11,14 +11,30 @@ export function isSpecialDay(day: number): boolean {
   return SPECIAL_DAYS.includes(day)
 }
 
+const REGULAR_OPEN_HOUR = 7
+const SPECIAL_OPEN_HOUR = 23
+const SPECIAL_OPEN_MINUTE = 50
+
 /**
- * A day is open from 00:00 local time on that day until the calendar year ends.
- * Before that date, the day stays locked.
+ * Regular days open at 07:00 local time. Days 24 and 31 open at 23:50 local
+ * time on their own day. Past days stay open until the calendar year ends.
  */
 export function isOpenable(day: number, now: Date, year = CALENDAR_YEAR): boolean {
   if (!isCalendarDay(day)) return false
 
-  return now.getFullYear() === year && now.getMonth() === 11 && day <= now.getDate()
+  if (now.getFullYear() !== year || now.getMonth() !== 11) return false
+
+  const currentDay = now.getDate()
+  if (day !== currentDay) return day < currentDay
+
+  if (isSpecialDay(day)) {
+    return (
+      now.getHours() === SPECIAL_OPEN_HOUR &&
+      now.getMinutes() >= SPECIAL_OPEN_MINUTE
+    )
+  }
+
+  return now.getHours() >= REGULAR_OPEN_HOUR
 }
 
 export function isToday(day: number, now: Date, year = CALENDAR_YEAR): boolean {
