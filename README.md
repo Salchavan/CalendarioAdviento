@@ -29,7 +29,7 @@ Los días **24** y **31** son especiales: puertas doradas, secuencia de revelado
 - Fuegos artificiales en canvas para los días especiales.
 - Modal con foto, vídeo, carrusel, texto, poema o reproductor de Spotify.
 - Minijuego de puzzle en las fotos, radio en las canciones y cifrado César en los poemas.
-- Aplausos sintetizados al completar cualquier minijuego.
+- Aplausos al completar cualquier minijuego.
 - Resultado de los minijuegos persistido en `localStorage`.
 - Estado de regalos abiertos persistido en `localStorage`.
 - Animaciones CSS: entrada y salida del modal, fundido del carrusel y piezas del puzzle en movimiento, con respeto por `prefers-reduced-motion`.
@@ -55,6 +55,7 @@ No hay librería de animación: todo se resuelve con CSS, canvas y Web Audio.
 
 ```text
 public/
+  aplausos.mp3             aplausos al resolver un minijuego
   confeti.mp3              sonido al completar el desenvolvimiento
   envoltorio.mp3           sonido en bucle mientras se rasca
   favicon.svg
@@ -388,7 +389,7 @@ cabeceras HTTP, así que la desindexación depende de la meta `robots` y de
 - Radio de dos ruedas para las canciones, con ruido sintetizado y retención de 0,8 s.
 - Cifrado César para los poemas, con barra vertical y retención de 0,8 s.
 - Pista emergente a los 10 s en cada minijuego.
-- Aplausos sintetizados al completar el minijuego.
+- Aplausos al completar el minijuego.
 - Resultado resuelto persistido y opción de repetir.
 
 ### Fase 7 — Contenido real ⏳
