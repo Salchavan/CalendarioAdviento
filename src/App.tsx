@@ -1,35 +1,34 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { CalendarGrid } from './components/calendar-grid.tsx';
 import { GiftModal } from './components/gift-modal.tsx';
+import { LoadingScreen } from './components/loading-screen.tsx';
 import { UnwrapOverlay } from './components/unwrap-overlay.tsx';
-import { findGift } from './data/gifts.ts';
-import { assetUrl } from './logic/assets.ts';
-import { isSpecialDay, isToday } from './logic/calendar.ts';
+import { CALENDAR_DAYS, isSpecialDay, isToday } from './logic/calendar.ts';
+import { preloadGift } from './logic/preload.ts';
 import { useCalendarStore } from './store/calendar-store.ts';
-
-/** Warms the first image while the gift is being unwrapped. */
-function preloadGiftImage(day: number) {
-  const gift = findGift(day);
-  if (!gift) return;
-
-  const src =
-    gift.type === 'picture'
-      ? gift.src
-      : gift.type === 'carousel'
-        ? gift.photos[0]?.src
-        : gift.type === 'video'
-          ? gift.poster
-          : undefined;
-
-  if (src) new Image().src = assetUrl(src);
-}
 
 function App() {
   const [now] = useState(() => new Date());
+  const [ready, setReady] = useState(false);
   const [unwrapping, setUnwrapping] = useState<number | null>(null);
   const [activeDay, setActiveDay] = useState<number | null>(null);
   const openedDays = useCalendarStore((state) => state.openedDays);
   const markOpened = useCalendarStore((state) => state.markOpened);
+
+  useEffect(() => {
+    let cancelled = false;
+
+    void (async () => {
+      for (let day = 1; day <= CALENDAR_DAYS; day += 1) {
+        await preloadGift(day);
+        if (!cancelled && day === 1) setReady(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleOpen = (day: number) => {
     if (openedDays.includes(day)) {
@@ -38,7 +37,7 @@ function App() {
     }
 
     setUnwrapping(day);
-    preloadGiftImage(day);
+    void preloadGift(day);
   };
 
   const finishUnwrap = (day: number) => {
@@ -46,6 +45,8 @@ function App() {
     setUnwrapping(null);
     setActiveDay(day);
   };
+
+  if (!ready) return <LoadingScreen />;
 
   return (
     <>
