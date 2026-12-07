@@ -2,9 +2,11 @@ import { useEffect, useRef, useState } from 'react';
 import { findGift } from '../data/gifts.ts';
 import { assetUrl } from '../logic/assets.ts';
 import { isSpecialDay } from '../logic/calendar.ts';
+import { playConfettiSound } from '../logic/sound.ts';
 import { useCalendarStore } from '../store/calendar-store.ts';
 import { GiftContent } from './gift-content.tsx';
 import { PhotoPuzzle } from './photo-puzzle.tsx';
+import { PoemCipher } from './poem-cipher.tsx';
 import { RadioTuner } from './radio-tuner.tsx';
 
 type GiftModalProps = {
@@ -44,6 +46,16 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
   const handleSongSolved = () => {
     markSolved(day);
     setReplaying(false);
+  };
+
+  const handlePoemSolved = () => {
+    markSolved(day);
+    setReplaying(false);
+    playConfettiSound();
+
+    void import('../logic/confetti.ts').then(({ launchConfetti }) => {
+      launchConfetti({ count: 120, duration: 2000 });
+    });
   };
 
   useEffect(() => {
@@ -88,6 +100,7 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
   const carouselCount = carousel?.photos.length ?? 0;
   const showPuzzle = gift.type === 'picture' && (!solved || replaying);
   const showRadio = gift.type === 'song' && (!solved || replaying);
+  const showPoem = gift.type === 'poem' && (!solved || replaying);
   const moveCarousel = (step: number) => {
     if (carouselCount < 2) return;
     setCarouselIndex(
@@ -139,6 +152,12 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
           />
         ) : showRadio ? (
           <RadioTuner onSolved={handleSongSolved} />
+        ) : showPoem ? (
+          <PoemCipher
+            day={day}
+            lines={gift.lines}
+            onSolved={handlePoemSolved}
+          />
         ) : (
           <>
             <GiftContent
@@ -147,15 +166,22 @@ export function GiftModal({ day, onClose }: GiftModalProps) {
               onCarouselChange={setCarouselIndex}
             />
 
-            {(gift.type === 'picture' || gift.type === 'song') && solved && (
-              <button
-                type='button'
-                onClick={() => setReplaying(true)}
-                className={REPLAY_CLASS}
-              >
-                {gift.type === 'song' ? 'Sintonizar de nuevo' : 'Armar de nuevo'}
-              </button>
-            )}
+            {(gift.type === 'picture' ||
+              gift.type === 'song' ||
+              gift.type === 'poem') &&
+              solved && (
+                <button
+                  type='button'
+                  onClick={() => setReplaying(true)}
+                  className={REPLAY_CLASS}
+                >
+                  {gift.type === 'song'
+                    ? 'Sintonizar de nuevo'
+                    : gift.type === 'poem'
+                      ? 'Descifrar de nuevo'
+                      : 'Armar de nuevo'}
+                </button>
+              )}
           </>
         )}
       </div>

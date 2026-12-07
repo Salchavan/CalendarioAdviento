@@ -28,7 +28,7 @@ Los días **24** y **31** son especiales: puertas doradas, secuencia de revelado
 - Confeti en canvas, cargado solo cuando hace falta.
 - Fuegos artificiales en canvas para los días especiales.
 - Modal con foto, vídeo, carrusel, texto, poema o reproductor de Spotify.
-- Minijuego de puzzle en las fotos y de radio en las canciones.
+- Minijuego de puzzle en las fotos, radio en las canciones y cifrado César en los poemas.
 - Resultado de los minijuegos persistido en `localStorage`.
 - Estado de regalos abiertos persistido en `localStorage`.
 - Animaciones CSS, respeto por `prefers-reduced-motion`.
@@ -70,6 +70,7 @@ src/
     gift-modal.tsx         modal del regalo
     gift-content.tsx       foto, vídeo, carrusel, texto, poema y canción
     photo-puzzle.tsx       puzzle de las fotos
+    poem-cipher.tsx        cifrado César de los poemas
     radio-tuner.tsx        minijuego de radio para las canciones
     unwrap-overlay.tsx     rasca y gana, secuencia especial
     bell-icon.tsx
@@ -82,6 +83,7 @@ src/
     calendar.ts            fechas, días especiales, puertas que se abren
     patterns.ts            patrones y colores deterministas
     puzzle.ts              rejilla y desorden del puzzle
+    caesar.ts              cifrado César con alfabeto español
     spotify.ts             validación de enlaces de Spotify
     assets.ts              rutas respetando la base de Vite
     confetti.ts            confeti en canvas
@@ -164,6 +166,12 @@ un patrón de corazones.
 
 Cada elemento de `lines` es un verso. Para dejar un espacio entre estrofas, añade
 una línea vacía: `""`.
+
+Antes de ver el poema, aparece cifrado con el cifrado César. Hay que mover la barra
+vertical de `0` a `26` hasta que el texto se entienda y mantenerlo ahí 0,8 segundos.
+El alfabeto cifrado es `a–z` más `ñ`; las tildes, la diéresis y los signos no
+cambian. El desplazamiento correcto se calcula a partir del día. Al resolverlo se
+guarda el día; al reabrirlo se ve el poema y el botón **Descifrar de nuevo**.
 
 **Canción** (`"type": "song"`)
 
@@ -377,6 +385,7 @@ cabeceras HTTP, así que la desindexación depende de la meta `robots` y de
 
 - Puzzle de las fotos con rejilla según la proporción y piezas intercambiables.
 - Radio de dos ruedas para las canciones, con ruido sintetizado y retención de 0,8 s.
+- Cifrado César para los poemas, con barra vertical y retención de 0,8 s.
 - Resultado resuelto persistido y opción de repetir.
 
 ### Fase 7 — Contenido real ⏳
