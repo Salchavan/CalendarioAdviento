@@ -15,7 +15,7 @@ type GiftModalProps = {
 };
 
 const OVERLAY_CLASS =
-  'modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-ink/35 p-4 backdrop-blur-[3px]';
+  'modal-overlay fixed inset-0 z-50 flex items-center justify-center bg-ink/45 p-4';
 const PANEL_CLASS =
   'gift-modal relative max-h-[90svh] w-full max-w-lg overflow-y-auto rounded-3xl bg-cream p-5 shadow-2xl sm:p-7';
 const CLOSE_CLASS =

@@ -20,7 +20,7 @@ const SCRATCH_DISTANCE = 4500;
 const SPECIAL_REVEAL_MS = 3000;
 
 const OVERLAY_CLASS =
-  "unwrap-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/95 backdrop-blur-sm";
+  "unwrap-overlay fixed inset-0 z-50 flex items-center justify-center bg-black/95";
 
 type Point = {
   x: number;

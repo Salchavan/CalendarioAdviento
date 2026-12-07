@@ -2,8 +2,27 @@ import { useState } from 'react';
 import { CalendarGrid } from './components/calendar-grid.tsx';
 import { GiftModal } from './components/gift-modal.tsx';
 import { UnwrapOverlay } from './components/unwrap-overlay.tsx';
+import { findGift } from './data/gifts.ts';
+import { assetUrl } from './logic/assets.ts';
 import { isSpecialDay, isToday } from './logic/calendar.ts';
 import { useCalendarStore } from './store/calendar-store.ts';
+
+/** Warms the first image while the gift is being unwrapped. */
+function preloadGiftImage(day: number) {
+  const gift = findGift(day);
+  if (!gift) return;
+
+  const src =
+    gift.type === 'picture'
+      ? gift.src
+      : gift.type === 'carousel'
+        ? gift.photos[0]?.src
+        : gift.type === 'video'
+          ? gift.poster
+          : undefined;
+
+  if (src) new Image().src = assetUrl(src);
+}
 
 function App() {
   const [now] = useState(() => new Date());
@@ -19,6 +38,7 @@ function App() {
     }
 
     setUnwrapping(day);
+    preloadGiftImage(day);
   };
 
   const finishUnwrap = (day: number) => {

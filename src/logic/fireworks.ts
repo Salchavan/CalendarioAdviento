@@ -37,6 +37,7 @@ export function launchFireworks({
     return () => {};
   }
 
+  const compact = window.matchMedia('(max-width: 640px)').matches;
   const canvas = document.createElement('canvas');
   canvas.setAttribute('aria-hidden', 'true');
   canvas.style.cssText = parent
@@ -50,7 +51,7 @@ export function launchFireworks({
     return () => {};
   }
 
-  const ratio = Math.min(window.devicePixelRatio || 1, 2);
+  const ratio = Math.min(window.devicePixelRatio || 1, compact ? 1.5 : 2);
   const resize = () => {
     canvas.width = window.innerWidth * ratio;
     canvas.height = window.innerHeight * ratio;
@@ -65,7 +66,9 @@ export function launchFireworks({
     const centerX = window.innerWidth * (0.15 + Math.random() * 0.7);
     const centerY = window.innerHeight * (0.12 + Math.random() * 0.35);
     const color = COLORS[Math.floor(Math.random() * COLORS.length)] ?? COLORS[0];
-    const count = 46 + Math.floor(Math.random() * 26);
+    const count = compact
+      ? 24 + Math.floor(Math.random() * 14)
+      : 46 + Math.floor(Math.random() * 26);
 
     for (let index = 0; index < count; index += 1) {
       const angle = Math.random() * Math.PI * 2;
@@ -90,6 +93,7 @@ export function launchFireworks({
   let frame = 0;
   let lastBurst = 0;
   const start = performance.now();
+  let last = start;
 
   const cleanup = () => {
     cancelAnimationFrame(frame);
@@ -99,6 +103,8 @@ export function launchFireworks({
 
   const tick = (time: number) => {
     const elapsed = time - start;
+    const step = Math.min((time - last) / 16.667, 2);
+    last = time;
     context.clearRect(0, 0, window.innerWidth, window.innerHeight);
 
     if (elapsed < duration - 400 && time - lastBurst > BURST_INTERVAL) {
@@ -110,7 +116,7 @@ export function launchFireworks({
 
     for (let index = particles.length - 1; index >= 0; index -= 1) {
       const particle = particles[index]!;
-      particle.life -= 1;
+      particle.life -= step;
 
       if (particle.life <= 0) {
         particles.splice(index, 1);
@@ -119,10 +125,11 @@ export function launchFireworks({
 
       particle.previousX = particle.x;
       particle.previousY = particle.y;
-      particle.velocityX *= 0.985;
-      particle.velocityY = particle.velocityY * 0.985 + 0.06;
-      particle.x += particle.velocityX;
-      particle.y += particle.velocityY;
+      const drag = Math.pow(0.985, step);
+      particle.velocityX *= drag;
+      particle.velocityY = particle.velocityY * drag + 0.06 * step;
+      particle.x += particle.velocityX * step;
+      particle.y += particle.velocityY * step;
 
       const fade = particle.life / particle.maxLife;
       context.globalAlpha = fade;

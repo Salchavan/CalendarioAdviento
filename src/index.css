@@ -185,6 +185,11 @@ body {
   transform: scale(1.5);
 }
 
+.unwrap-gift.is-shaking,
+.unwrap-gift.is-revealing {
+  will-change: transform;
+}
+
 .unwrap-gift.is-shaking {
   animation: unwrap-shake 140ms linear infinite;
 }
