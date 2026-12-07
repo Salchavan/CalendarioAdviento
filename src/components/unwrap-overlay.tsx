@@ -7,6 +7,7 @@ import {
   stopUnwrapSound,
 } from "../logic/sound.ts";
 import { GiftDoorFace } from "./gift-door.tsx";
+import { HintTooltip } from "./hint-tooltip.tsx";
 
 type UnwrapOverlayProps = {
   day: number;
@@ -139,7 +140,12 @@ export function UnwrapOverlay({
   };
 
   return (
-    <div ref={overlayRef} className={OVERLAY_CLASS} aria-hidden="true">
+    <div
+      ref={overlayRef}
+      className={OVERLAY_CLASS}
+      role='group'
+      aria-label={`Desenvolver el regalo del día ${day}`}
+    >
       {revealing && (
         <>
           <span className="special-glow" />
@@ -160,6 +166,12 @@ export function UnwrapOverlay({
         }}
       >
         <GiftDoorFace day={day} today={today} state="available" />
+      </div>
+
+      <div className="absolute inset-x-0 top-[calc(50%+9rem)] px-6">
+        <HintTooltip>
+          Mantén pulsado y arrastra sobre el regalo hasta desenvolverlo.
+        </HintTooltip>
       </div>
     </div>
   );
